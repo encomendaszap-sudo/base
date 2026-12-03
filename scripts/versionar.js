@@ -1,0 +1,28 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.join(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const files=['configuracoes.js','index.html','componentes/rotas.js'];
+const [config,html,routes]=files.map(read);
+const match=config.match(/"version": "(\d+\.\d+\.\d+)"/);
+if(!match)throw Error('Versão ausente');
+const old=match[1], parts=old.split('.').map(Number);
+const next=[parts[0],parts[1],parts[2]+1].join('.');
+const args=process.argv.slice(2);
+const check=args.includes('--check');
+const keys=args.filter(x=>!['--check','--all'].includes(x));
+const registry=routes.match(/const pageVersions=\{([^\n]+)\};/);
+if(!registry)throw Error('Registro de versões ausente');
+const versions=Object.fromEntries([...registry[1].matchAll(/(?:'([^']+)'|([\w]+)):'(\d+\.\d+\.\d+)'/g)].map(m=>[m[1]||m[2],m[3]]));
+if(args.includes('--all'))keys.push(...Object.keys(versions).filter(k=>!keys.includes(k)));
+for(const key of keys)if(!Object.hasOwn(versions,key))throw Error('Página desconhecida: '+key);
+const assets=[...html.matchAll(/(?:src|href)="\.\/[^"?]+\?v=([^"]+)"/g)];
+if(!assets.length||assets.some(m=>m[1]!==old))throw Error('Cache HTML divergente');
+const cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0};
+if(Object.values(versions).some(v=>cmp(v,old)>0))throw Error('Página com versão superior ao sistema');
+if(check){console.log('Versionamento coerente: '+old);process.exit(0)}
+for(const key of keys)versions[key]=next;
+const updated=[config.replace(match[0],'"version": "'+next+'"'),html.replaceAll('?v='+old+'"','?v='+next+'"'),routes.replace(registry[0],'const pageVersions={'+Object.entries(versions).map(([k,v])=>JSON.stringify(k).replaceAll('"',"'")+":'"+v+"'").join(',')+'};')];
+for(let i=0;i<files.length;i++)fs.writeFileSync(path.join(root,files[i]),updated[i]);
+console.log(old+' → '+next+'; páginas: '+(keys.join(', ')||'nenhuma'));

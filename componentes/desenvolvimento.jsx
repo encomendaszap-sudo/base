@@ -1,0 +1,22 @@
+import React,{useState,useRef,useEffect} from 'react';
+import {createRoot} from 'react-dom/client';
+const config=window.DotasConfig;
+const key=config.storageNamespace+'.dev-position';
+const clamp=p=>({x:Math.max(0,Math.min(document.documentElement.clientWidth-48,p.x)),y:Math.max(0,Math.min(document.body.clientHeight-72,p.y))});
+function DevMenu(){
+ const [pos,setPos]=useState(()=>{try{const p=JSON.parse(localStorage.getItem(key));if(Number.isFinite(p?.x)&&Number.isFinite(p?.y))return clamp(p)}catch{}return clamp({x:document.documentElement.clientWidth-62,y:document.body.clientHeight-80})});
+ const [open,setOpen]=useState(false),drag=useRef(null),moved=useRef(false),button=useRef(null);
+ useEffect(()=>{const resize=()=>setPos(p=>clamp(p));const close=()=>setOpen(false);const escape=e=>{if(e.key==='Escape'){setOpen(false);button.current?.focus()}};window.addEventListener('resize',resize);window.addEventListener('hashchange',close);window.addEventListener('keydown',escape);return()=>{window.removeEventListener('resize',resize);window.removeEventListener('hashchange',close);window.removeEventListener('keydown',escape)}},[]);
+ useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(pos))}catch{}},[pos]);
+ const down=e=>{if(e.button!==0)return;drag.current={x:e.clientX,y:e.clientY,pos};moved.current=false;e.currentTarget.setPointerCapture(e.pointerId)};
+ const move=e=>{if(!drag.current)return;const d=drag.current,dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.hypot(dx,dy)>5)moved.current=true;if(moved.current){setOpen(false);setPos(clamp({x:d.pos.x+dx,y:d.pos.y+dy}))}};
+ const end=()=>{drag.current=null};
+ const modal=useRef(null);
+ useEffect(()=>{const d=modal.current;if(open&&!d.open)d.showModal();else if(!open&&d.open)d.close()},[open]);
+ const Icon=window.BaseIcon;
+ const avatar=r=><span className="dev-avatar" aria-hidden="true">{r.icon&&Icon&&document.getElementById('icon-'+r.icon)?<Icon name={r.icon}/>:r.title.charAt(0).toUpperCase()}</span>;
+ const link=r=><a key={r.hash} href={r.hash} aria-current={window.DotasRoutes.resolve(location.hash).key===r.key?'page':undefined} onClick={()=>setOpen(false)}>{avatar(r)}<span className="dev-route-label"><span>{r.key==='public:home'?'Painel inicial':r.title}</span><small>v{r.version}</small></span></a>;
+ const groups=[['Sistema','development'],['Públicas','public'],['Privadas · demonstração','private']];
+ return <><div className="dev-fab-wrap" style={{left:pos.x,top:pos.y}}><button ref={button} className="dev-fab" aria-label="Menu de desenvolvimento" aria-expanded={open} aria-controls="dev-panel" onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={()=>{end();moved.current=false}} onClick={e=>{if(e.detail===0||!moved.current)setOpen(v=>!v);moved.current=false}}><svg viewBox="0 0 24 24" className="icon" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg></button><span className="dev-fab-version">v{config.version}</span></div><dialog ref={modal} id="dev-panel" className="dev-window" aria-labelledby="dev-title" onCancel={()=>setOpen(false)} onClose={()=>setOpen(false)} onClick={e=>{if(e.target===modal.current)setOpen(false)}}><div className="dev-window-inner"><header className="dev-window-head"><div><strong id="dev-title">Desenvolvedor</strong><small>{config.name} · v{config.version}</small></div><button aria-label="Fechar" onClick={()=>setOpen(false)}>×</button></header><div className="dev-mode-switch"><div><strong>Modo de visualização</strong><small>Teste a interface sem alterar o ambiente real.</small></div><button onClick={()=>{if(!window.DotasPreview.set("production"))alert("Não foi possível ativar a prévia. Verifique o armazenamento do navegador.");}}>Prévia de produção →</button></div><div className="dev-window-content">{groups.map(([title,group])=><section key={group}><h3>{title}</h3><div className="dev-route-grid">{window.DotasRoutes.routes.filter(r=>r.group===group).map(link)}</div></section>)}</div><footer className="dev-window-tools"><button onClick={()=>document.getElementById('dev-version')?.click()}>↻ Atualizar</button><button onClick={()=>{setPos(clamp({x:document.documentElement.clientWidth-62,y:document.body.clientHeight-80}));setOpen(false)}}>↔ Restaurar posição</button></footer></div></dialog></>
+}
+if(config.realPhase==='development' && !config.previewProduction)createRoot(document.getElementById('dev-host')).render(<DevMenu/>);

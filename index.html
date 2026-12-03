@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR" data-dotas-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142D50">
+  <title>Dotas Sistema Base</title>
+  <script src="./ambiente-publico.js?v=1.0.374"></script>
+  <script src="./configuracoes.js?v=1.0.374"></script>
+  <script src="./componentes/rotas.js?v=1.0.374"></script>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icone.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="./theme.css?v=1.0.374">
+  <script src="./theme.js?v=1.0.374"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@19.2.0",
+        "react-dom": "https://esm.sh/react-dom@19.2.0?external=react",
+        "react-dom/client": "https://esm.sh/react-dom@19.2.0/client?external=react"
+      }
+    }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.5/babel.min.js"></script>
+</head>
+<body>
+
+
+  <main id="roleShell" class="shell" aria-busy="true" aria-label="Dotas Sistema Base">
+    <section class="page-skeleton" role="status" aria-label="Carregando página"><span class="skeleton-sr">Carregando página…</span><div class="skeleton-header" aria-hidden="true"><div class="skeleton-line short"></div><div class="skeleton-line heading"></div><div class="skeleton-line medium"></div></div><div class="skeleton-grid" aria-hidden="true"><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div></div></section>
+    <noscript>Ative o JavaScript para escolher um perfil.</noscript>
+  </main>
+  <script>
+  setTimeout(()=>{
+    const shell=document.getElementById('roleShell');
+    if(shell.getAttribute('aria-busy')!=='true')return;
+    const message=document.createElement('section');
+    message.className='empty';message.setAttribute('role','alert');
+    const p=document.createElement('p');p.textContent='Não foi possível carregar a página. Verifique a conexão e tente novamente.';
+    const b=document.createElement('button');b.type='button';b.className='nav-button';b.textContent='Tentar novamente';b.onclick=()=>location.reload();
+    message.append(p,b);message.style.cssText='position:fixed;inset:16px;z-index:800;height:max-content;margin:auto;max-width:420px';document.body.appendChild(message);
+    const observer=new MutationObserver(()=>{if(shell.getAttribute('aria-busy')==='false'){message.remove();observer.disconnect();}});observer.observe(shell,{attributes:true,attributeFilter:['aria-busy']});
+  },15000);
+  </script>
+
+
+
+  <div id="dev-host"></div>
+  <script>if(window.DotasConfig.realPhase==="development" && window.DotasConfig.previewProduction){const b=document.createElement("button");b.type="button";b.className="preview-return";b.textContent="← Sair da prévia";b.setAttribute("aria-label","Sair da prévia e retornar ao desenvolvimento");b.onclick=()=>{if(!window.DotasPreview.set("development"))alert("Não foi possível sair da prévia. Verifique o armazenamento do navegador.");};document.body.appendChild(b);}</script>
+  <button type="button" id="dev-version" class="dev-fab-version dev-version-fixed" title="Atualizar página" aria-label="Atualizar página" hidden><span aria-hidden="true">↻</span><span id="dev-version-label"></span></button>
+  <script>if(window.DotasConfig.phase==="development"){const el=document.getElementById("dev-version");document.getElementById("dev-version-label").textContent="v"+window.DotasConfig.version;el.hidden=false;el.addEventListener("click",()=>{const url=new URL(location.href);url.searchParams.set("_refresh",Date.now().toString());location.replace(url.href);});}</script>
+  <dialog id="app-dialog" aria-labelledby="window-title">
+    <div id="window-host"></div>
+  </dialog>
+
+
+
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/icones.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cabecalhos.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cards.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/botoes.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/menus.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/listas.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/tema.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/janelas.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/carregamento.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/acesso.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/configuracoes.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/administracao.jsx?v=1.0.374"></script>
+
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/usuario.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/operacao.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/gestao.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/home.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/landing.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/login.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/cadastro.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/desenvolvimento.jsx?v=1.0.374"></script>
+</body>
+</html>
