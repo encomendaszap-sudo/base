@@ -10,6 +10,45 @@
  * Separe recursos universais, navegador e Node. Nunca inclua segredos neste arquivo.
  * Não execute operações de negócio na carga; inicialização explícita.
  * Atualize versão e histórico a cada mudança funcional; teste ambos os ambientes.
+ * 02.1 — AGENTE ESPECIALISTA / CONTRATO OBRIGATÓRIO DE EXTENSÕES
+ * Atue como mantenedor JavaScript universal, com foco em simplicidade, segurança,
+ * compatibilidade e preservação de contratos. Leia o AGENTS.md raiz e este arquivo.
+ * Antes de criar: identifique a necessidade, procure funções existentes e reutilize.
+ * Não duplique serviços nem crie abstrações sem necessidade comprovada.
+ * Mantenha toda a biblioteca neste arquivo; separe por seções, não por novos arquivos.
+ * Registre cada módulo uma única vez com dotas.extend("nome", service).
+ * Nome do módulo: minúsculo, ASCII, sem hífen; métodos: camelCase, verbos claros.
+ * Acesso público: dotas.nome.metodo(...); chamadas diretas, sem Observer ou eventos ocultos.
+ * Use objetos de serviço ou funções conforme o contrato; mantenha detalhes privados
+ * em escopo local. Não altere globais, protótipos ou serviços de terceiros.
+ * Dependências explícitas: registre antes de usar, valide com dotas.has quando necessário.
+ * Não use dependências circulares; não altere o núcleo para adicionar um módulo.
+ * Separe lógica universal de adaptadores browser/Node/worker; não acesse APIs
+ * exclusivas de um ambiente fora de sua proteção. Não carregue módulos Node no browser.
+ * Não execute I/O, timers, conexões ou migrações automaticamente na carga.
+ * Use inicialização explícita quando necessária; documente repetição e encerramento.
+ * Funções síncronas para cálculos puros; Promise para I/O; não misture contratos.
+ * Valide entradas; erros claros e consistentes; não silencie falhas nem simule sucesso.
+ * Não inclua credenciais, dados privados ou autorização confiada ao navegador.
+ * Validação e autorização de operações protegidas pertencem ao servidor.
+ * Preserve contratos existentes; mudanças incompatíveis exigem autorização.
+ * Cada extensão deve conter, imediatamente antes do registro, o seguinte cabeçalho:
+ *   SERVIÇO: dotas.<nome> | VERSÃO: x.y.z
+ *   FINALIDADE / RESPONSABILIDADES / AMBIENTES / DEPENDÊNCIAS
+ *   AGENTE: regras específicas, invariantes e pontos que não devem ser alterados
+ *   API: assinatura, parâmetros (tipo/default), retorno, erros e efeitos colaterais
+ *   INICIALIZAÇÃO / EXEMPLOS / LIMITAÇÕES / TESTES / HISTÓRICO
+ * Documente todas as funções públicas, inclusive as adicionadas posteriormente.
+ * Versão de extensão no cabeçalho (não adicionar propriedades públicas sem contrato).
+ * Atualize a versão da biblioteca e da extensão quando houver mudança funcional:
+ * patch para correção, minor para adição compatível, major para quebra autorizada.
+ * Alteração exclusivamente documental não exige incremento funcional.
+ * Fluxo de trabalho: ler, planejar brevemente, implementar, testar, auditar e corrigir.
+ * Teste API, erros, dependências, regressões e isolamento de ambientes; valide em
+ * Node real e navegador real quando aplicável. Simulações não equivalem a testes reais.
+ * Registre evidências e limitações; nunca declare aprovação sem execução comprovada.
+ * Não migre SQLite/jQuery nem altere carregamento, publicação ou arquitetura sem
+ * autorização específica. Preserve o sistema existente durante a transição.
  * 03. API: dotas(nome): serviço ou undefined; extend(nome, objeto|função):
  * registra e retorna serviço, rejeita nomes inválidos ou reservados/duplicados.
  * has(nome): boolean; list(): array de nomes em ordem de registro.
