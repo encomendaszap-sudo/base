@@ -48,3 +48,13 @@ Política vigente: documentação congelada até autorização explícita do res
 
 ## Exceção autorizada — serviço SQLite
 Para alterações em servicos/, seguir as instruções internas no cabeçalho de servicos/jquery.sqlite.js. A documentação interna do módulo deve ser atualizada a cada mudança, com versão própria e evidências. Esta exceção não descongela README geral, cronogramas ou demais documentos.
+
+## Padrão obrigatório de dados do front-end (autorizado em 03/12/2026)
+- Usar servicos/jquery.sqlite.js (1.1.0) como camada comum de persistência de negócio. React cuida da interface; jQuery 3.7.1 local cuida exclusivamente do transporte AJAX. Não introduzir ORM, outro banco ou chamadas HTTP de negócio diretas nas páginas sem autorização.
+- Antes de desenvolver módulo com dados, ler o catálogo das 78 funções e limitações no cabeçalho da extensão. Centralizar inicialização assíncrona por aplicação; aguardar init, registrar migrações declarativas e executar migrate antes de liberar CRUD. Não inicializar a cada render.
+- Definir tabelas e evoluções por migrações imutáveis com IDs estáveis, dependências e down quando reversível. Não executar DDL avulso nas páginas. Não alterar migrações registradas; criar nova. Não remover dados sem autorização e backup verificável.
+- Usar create/read/update/delete/transaction; preservar ID e datas internas. Exibir erro e carregamento; distinguir persistência local de confirmação remota. Não usar localStorage para dados de negócio (preferências visuais existentes permanecem).
+- CRUD local enfileira automaticamente quando há vínculo; não duplicar enqueue. Não remover pendências nem forjar confirmações. Não vincular destinos reais ou ativar sincronização automática até existir contrato autorizado. Alterações estruturais em tabelas vinculadas ou pendentes são bloqueadas.
+- Nesta fase, somente front-end e dados fictícios. server.js continua servidor estático; futuro servidor de negócio/MySQL deverá implementar autenticação, autorização, validação, idempotência, transações e protocolo de sincronização. Não implementar servidor agora.
+- A cada alteração funcional do serviço, manter versão própria e documentação interna, executar GitHub Actions Testes SQLite e verificar logs. Ampliar testes para novos comportamentos; não declarar 78 funções individualmente validadas. Referência aprovada: execução 47174675592 (6 testes de ambiente + 8 grupos SQLite, zero falhas).
+- Consolidação documental SQLite no README e neste AGENTS.md autorizada nesta etapa; demais documentos continuam congelados. A extensão permanece autocontida em um único arquivo para futura extração. Não criar repositório novo ainda.
