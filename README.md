@@ -50,7 +50,7 @@ A arquitetura atual utiliza React no navegador com Babel Standalone, sem instala
 | Janelas | Dialog nativo, fechamento, foco e gesto de arrastar |
 | Carregamento | Skeleton e aviso de falha inicial após 15 segundos |
 | PWA | Manifesto e ícone; instalação não validada, sem service worker |
-| Banco de dados e API de negócio | Não implementados |
+| Tecnologia prevista | MySQL |
 | Publicação independente | Pendente |
 
 ## Execução local
