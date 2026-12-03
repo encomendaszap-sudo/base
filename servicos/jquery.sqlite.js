@@ -1,3 +1,4 @@
+/* Dotas SQLite — versão do módulo 0.0.1. Contrato: servicos/README.md. Regras: servicos/AGENTS.md. */
 self.jQuery={};
 /* Dotas: extensão jQuery SQLite, armazenamento OPFS, sem fallback volátil. */
 (function($){
