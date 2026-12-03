@@ -1,0 +1,30 @@
+name: Testes SQLite
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'servicos/**'
+      - 'testes/sqlite.ci.cjs'
+      - '.github/workflows/sqlite-tests.yml'
+      - 'index.html'
+      - 'server.js'
+permissions:
+  contents: read
+jobs:
+  sqlite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node --test testes/ambientes.test.js
+      - name: Testar SQLite no navegador
+        run: |
+          node server.js > /tmp/dotas-server.log 2>&1 &
+          trap 'kill $! || true; cat /tmp/dotas-server.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/api/health && break; sleep 1; done
+          node testes/sqlite.ci.cjs
