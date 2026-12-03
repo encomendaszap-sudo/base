@@ -1,5 +1,5 @@
 /*
-Dotas SQLite — versão 1.0.1
+Dotas SQLite — versão 1.0.2
 
 # AGENTS.md — Serviço SQLite / jQuery
 
@@ -18,14 +18,14 @@ Leia ../AGENTS.md e este arquivo integralmente antes de alterar o módulo. Este 
 - Preservar as 49 assinaturas públicas catalogadas neste arquivo. Alterações incompatíveis exigem autorização. Não confundir função exposta com funcionalidade validada.
 
 ## Manutenção e versão própria
-Versão atual do módulo: 1.0.1, registrada no cabeçalho deste arquivo. A cada alteração funcional ou correção do módulo, incrementar sua versão própria (patch para correção, minor para adição compatível; major somente mediante autorização de quebra). Atualizar o cabeçalho, documentação interna, referências de cache e versão/cache global conforme regras do projeto. A versão do módulo é independente da versão geral. Alterações exclusivamente documentais não incrementam versão funcional.
+Versão atual do módulo: 1.0.2, registrada no cabeçalho deste arquivo. A cada alteração funcional ou correção do módulo, incrementar sua versão própria (patch para correção, minor para adição compatível; major somente mediante autorização de quebra). Atualizar o cabeçalho, documentação interna, referências de cache e versão/cache global conforme regras do projeto. A versão do módulo é independente da versão geral. Alterações exclusivamente documentais não incrementam versão funcional.
 A cada alteração, atualizar imediatamente a documentação local: assinaturas, parâmetros, retornos, efeitos, erros, invariantes, limitações, exemplos e evidências de testes afetados. Registrar mudanças na seção de histórico local. Esta manutenção documental do módulo é expressamente autorizada pelo responsável, mesmo durante desenvolvimento; não implica liberar outros documentos congelados.
 Antes de concluir, conferir código e documentação, executar testes disponíveis e registrar os não executados. Não afirmar validação sem evidência. Não alterar infraestrutura, fase, outros módulos ou autenticação fora do escopo autorizado.
 
 
 # Serviço SQLite — extensão jQuery
 
-Versão própria do módulo: **1.0.1** (independente da versão geral). Ambiente: desenvolvimento. Estado: implementação inicial, não validada em navegador. Não utilizar dados privados reais.
+Versão própria do módulo: **1.0.2** (independente da versão geral). Ambiente: desenvolvimento. Estado: implementação inicial, não validada em navegador. Não utilizar dados privados reais.
 
 ## Manutenção obrigatória
 
@@ -142,11 +142,16 @@ O servidor futuro deverá validar permissões, contratos e dependências, execut
 
 Nenhum teste de navegador ou integração MySQL foi executado. Não há autorização real nem publicação de produção. A documentação descreve o estado inicial e não constitui aceite técnico.
 
+## Correções 1.0.2
+
+Datas automáticas e migração aditiva de tabelas existentes; bloqueio por servidor; confirmação restrita ao retorno do transporte; deduplicação de recebimento e eco; dependências explícitas aguardam todas as confirmações; campos distintos são conciliados, conflitos estruturais ou de mesmo campo bloqueiam o cursor sem descartar dados. Ainda não há resolução manual de conflitos, restauração, fila READ automática, carga inicial, atomicidade remota de grupos ou teste de navegador. Datas migradas são estimadas no momento da migração, não datas históricas recuperadas.
+
 ## Histórico do módulo
 
 - 0.0.1 — implementação inicial das 49 assinaturas, Worker, fila e AJAX; validação prática pendente. Regras locais de manutenção e versionamento estabelecidas.
 
 - 1.0.1 — consolidação em arquivo único por solicitação do responsável; testes de navegador pendentes.
+- 1.0.2 — correções de integridade e sincronização; validação estática.
 */
 if(typeof document==='undefined'){
 self.jQuery={};
@@ -155,22 +160,24 @@ self.jQuery={};
 'use strict';
 if(!$) throw Error('jQuery indisponível');
 let db, engine, opening, timer, running, name;
+const locks=new Map(), receipts=new Map();
+function locked(id,fn){const prev=locks.get(id)||Promise.resolve();const next=prev.catch(()=>{}).then(fn);locks.set(id,next);return next.finally(()=>{if(locks.get(id)===next)locks.delete(id);});}
 const requests=new Map(), uid=()=>crypto.randomUUID(), now=()=>new Date().toISOString();
-const ident=s=>{if(typeof s!=='string'||!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(s)||s.startsWith('_dotas_')||s.startsWith('sqlite_'))throw Error('Identificador inválido');return '"'+s+'"';};
+const ident=s=>{if(typeof s!=='string'||!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(s)||s.toLowerCase().startsWith('_dotas_')||s.toLowerCase().startsWith('sqlite_'))throw Error('Identificador inválido');return '"'+s+'"';};
 const exec=(sql,bind=[])=>{if(!db)throw Error('SQLite não inicializado');return db.exec({sql,bind,rowMode:'object',returnValue:'resultRows'});};
 const tx=fn=>{exec('BEGIN IMMEDIATE');try{const v=fn();exec('COMMIT');return v;}catch(e){exec('ROLLBACK');throw e;}};
 const json=JSON.stringify, parse=JSON.parse;
 const rows=(table,filters={},options={})=>{const keys=Object.keys(filters||{}), bind=[];let sql='SELECT * FROM '+ident(table);if(keys.length)sql+=' WHERE '+keys.map(k=>{if(filters[k]===null)return ident(k)+' IS NULL';bind.push(filters[k]);return ident(k)+' = ?';}).join(' AND ');if(options.orderBy)sql+=' ORDER BY '+ident(options.orderBy)+(options.order==='DESC'?' DESC':' ASC');if(options.limit!==undefined){if(!Number.isSafeInteger(options.limit)||options.limit<0)throw Error('Limite inválido');sql+=' LIMIT ?';bind.push(options.limit);}return exec(sql,bind);};
 const server=id=>{const r=exec('SELECT * FROM _dotas_servers WHERE id=?',[id])[0];if(!r)throw Error('Servidor inexistente');return {...parse(r.config),id:r.id};};
 const targets=table=>exec('SELECT server_id FROM _dotas_links WHERE table_name=?',[table]).map(r=>r.server_id);
-function enqueue(operation,table,id,data,dependencies=[]){ident(table);const op={operationId:uid(),operation,table,id,data,dependencies,createdAt:now()};for(const s of targets(table))exec('INSERT INTO _dotas_queue VALUES (?,?,?,?,?)',[op.operationId,s,json(op),'pending',null]);return op;}
-function mutate(operation,table,id,data,remote=false){const t=ident(table);if(operation==='create'){data={...data,id:data.id||id||uid()};const keys=Object.keys(data);exec('INSERT INTO '+t+' ('+keys.map(ident).join(',')+') VALUES ('+keys.map(()=>'?').join(',')+')',keys.map(k=>data[k]));id=data.id;}else if(operation==='update'){if(Object.hasOwn(data,'id'))throw Error('ID imutável');const keys=Object.keys(data);if(!keys.length)throw Error('Alteração vazia');if(!rows(table,{id}).length)throw Error('Registro inexistente');exec('UPDATE '+t+' SET '+keys.map(k=>ident(k)+'=?').join(',')+' WHERE id=?',[...keys.map(k=>data[k]),id]);}else if(operation==='delete'){exec('DELETE FROM '+t+' WHERE id=?',[id]);}else throw Error('Operação inválida');if(!remote)enqueue(operation,table,id,data);return id;}
+function enqueue(operation,table,id,data,dependencies=[]){ident(table);if(!['create','read','update','delete'].includes(operation)||!Array.isArray(dependencies)||dependencies.some(d=>typeof d!=='string'))throw Error('Operação ou dependência inválida');for(const dep of dependencies){if(!api.getQueue({operationId:dep}).length&&!exec('SELECT 1 FROM _dotas_ack WHERE operation_id=?',[dep]).length)throw Error('Dependência desconhecida');}const op={operationId:uid(),operation,table,id,data,dependencies,createdAt:now()};for(const s of targets(table))exec('INSERT INTO _dotas_queue VALUES (?,?,?,?,?)',[op.operationId,s,json(op),'pending',null]);return op;}
+function mutate(operation,table,id,data,remote=false){const t=ident(table);if(operation==='create'){data={...data,id:data.id||id||uid()};if(!remote){data.created_at=now();data.updated_at=data.created_at;data.synced_at=null;}else{data.created_at=data.created_at||now();data.updated_at=data.updated_at||data.created_at;data.synced_at=now();}const keys=Object.keys(data);exec('INSERT INTO '+t+' ('+keys.map(ident).join(',')+') VALUES ('+keys.map(()=>'?').join(',')+')',keys.map(k=>data[k]));id=data.id;}else if(operation==='update'){if(Object.hasOwn(data,'id')||(!remote&&['created_at','updated_at','synced_at'].some(k=>Object.hasOwn(data,k))))throw Error('Campo de controle imutável');data={...data,...(remote?{synced_at:now()}:{updated_at:now(),synced_at:null})};const keys=Object.keys(data);if(!keys.length)throw Error('Alteração vazia');if(!rows(table,{id}).length)throw Error('Registro inexistente');exec('UPDATE '+t+' SET '+keys.map(k=>ident(k)+'=?').join(',')+' WHERE id=?',[...keys.map(k=>data[k]),id]);}else if(operation==='delete'){exec('DELETE FROM '+t+' WHERE id=?',[id]);}else throw Error('Operação inválida');if(!remote){if(data){data={...data};delete data.synced_at;}enqueue(operation,table,id,data);}return id;}
 const api={
-async init(database='dotas',options={}){if(!/^[a-zA-Z0-9_-]+$/.test(database))throw Error('Nome inválido');if(db){if(name!==database)throw Error('Banco já aberto');return api;}if(opening)return opening;opening=(async()=>{engine=await import('https://cdn.jsdelivr.net/npm/@sqlite.org/sqlite-wasm@3.50.4-build1/index.mjs').then(m=>m.default());const pool=await engine.installOpfsSAHPoolVfs({name:'dotas-'+database});db=new pool.OpfsSAHPoolDb('/'+database+'.sqlite3');name=database;exec('PRAGMA foreign_keys=ON');exec('CREATE TABLE IF NOT EXISTS _dotas_servers(id TEXT PRIMARY KEY,config TEXT NOT NULL); CREATE TABLE IF NOT EXISTS _dotas_links(table_name TEXT,server_id TEXT,PRIMARY KEY(table_name,server_id)); CREATE TABLE IF NOT EXISTS _dotas_queue(operation_id TEXT,server_id TEXT,payload TEXT,state TEXT,error TEXT,PRIMARY KEY(operation_id,server_id)); CREATE TABLE IF NOT EXISTS _dotas_cursor(server_id TEXT,table_name TEXT,cursor TEXT,PRIMARY KEY(server_id,table_name));');if(options.autoSync)api.startSync(options.interval||5000);return api;})();try{return await opening;}catch(e){db?.close();db=null;throw e;}finally{opening=null;}},
-createTable(table,schema,options={}){const fields={id:'TEXT PRIMARY KEY',...schema};const defs=Object.entries(fields).map(([k,v])=>{if(!/^(TEXT|INTEGER|REAL|BLOB|NUMERIC)( PRIMARY KEY)?( NOT NULL)?$/i.test(v))throw Error('Tipo inválido');return ident(k)+' '+v;});return exec('CREATE TABLE IF NOT EXISTS '+ident(table)+' ('+defs.join(',')+')');},
+async init(database='dotas',options={}){if(!/^[a-zA-Z0-9_-]+$/.test(database))throw Error('Nome inválido');if(db){if(name!==database)throw Error('Banco já aberto');return api;}if(opening)return opening;opening=(async()=>{engine=await import('https://cdn.jsdelivr.net/npm/@sqlite.org/sqlite-wasm@3.50.4-build1/index.mjs').then(m=>m.default());const pool=await engine.installOpfsSAHPoolVfs({name:'dotas-'+database});db=new pool.OpfsSAHPoolDb('/'+database+'.sqlite3');name=database;exec('PRAGMA foreign_keys=ON');exec('CREATE TABLE IF NOT EXISTS _dotas_servers(id TEXT PRIMARY KEY,config TEXT NOT NULL); CREATE TABLE IF NOT EXISTS _dotas_links(table_name TEXT,server_id TEXT,PRIMARY KEY(table_name,server_id)); CREATE TABLE IF NOT EXISTS _dotas_queue(operation_id TEXT,server_id TEXT,payload TEXT,state TEXT,error TEXT,PRIMARY KEY(operation_id,server_id)); CREATE TABLE IF NOT EXISTS _dotas_cursor(server_id TEXT,table_name TEXT,cursor TEXT,PRIMARY KEY(server_id,table_name)); CREATE TABLE IF NOT EXISTS _dotas_ack(operation_id TEXT,server_id TEXT,PRIMARY KEY(operation_id,server_id)); CREATE TABLE IF NOT EXISTS _dotas_inbox(server_id TEXT,operation_id TEXT,PRIMARY KEY(server_id,operation_id));');for(const table of api.listTables()){const cols=api.describeTable(table).map(x=>x.name);for(const field of ['created_at','updated_at','synced_at'])if(!cols.includes(field))exec('ALTER TABLE '+ident(table)+' ADD COLUMN '+ident(field)+' TEXT');exec('UPDATE '+ident(table)+' SET created_at=COALESCE(created_at,?),updated_at=COALESCE(updated_at,?)',[now(),now()]);}if(options.autoSync)api.startSync(options.interval||5000);return api;})();try{return await opening;}catch(e){db?.close();db=null;throw e;}finally{opening=null;}},
+createTable(table,schema,options={}){const fields={...schema,id:'TEXT PRIMARY KEY NOT NULL',created_at:'TEXT NOT NULL',updated_at:'TEXT NOT NULL',synced_at:'TEXT'};const defs=Object.entries(fields).map(([k,v])=>{if(!/^(TEXT|INTEGER|REAL|BLOB|NUMERIC)( PRIMARY KEY)?( NOT NULL)?$/i.test(v))throw Error('Tipo inválido');return ident(k)+' '+v;});return exec('CREATE TABLE IF NOT EXISTS '+ident(table)+' ('+defs.join(',')+')');},
 updateTable(table,changes){return tx(()=>{for(const [k,v] of Object.entries(changes)){if(!/^(TEXT|INTEGER|REAL|BLOB|NUMERIC)$/i.test(v))throw Error('Tipo inválido');exec('ALTER TABLE '+ident(table)+' ADD COLUMN '+ident(k)+' '+v);}});},
 dropTable(table){return tx(()=>{if(api.getQueue().some(x=>x.table===table)||targets(table).length)throw Error('Tabela vinculada ou pendente');exec('DROP TABLE '+ident(table));});},
-listTables(){return exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE '_dotas_%' AND name NOT LIKE 'sqlite_%'").map(r=>r.name);},
+listTables(){return exec("SELECT name FROM sqlite_master WHERE type='table' AND substr(name,1,7) <> '_dotas_' AND substr(name,1,7) <> 'sqlite_'").map(r=>r.name);},
 describeTable(table){return exec('PRAGMA table_info('+ident(table)+')');},
 create(table,data){return tx(()=>mutate('create',table,null,data));},
 read:rows,update(table,id,changes){return tx(()=>mutate('update',table,id,changes));},
@@ -187,14 +194,14 @@ enqueue(operation,table,id,data,dependencies){return tx(()=>enqueue(operation,ta
 getQueue(filters={}){return exec('SELECT * FROM _dotas_queue ORDER BY rowid').map(r=>({...parse(r.payload),serverId:r.server_id,state:r.state,error:r.error})).filter(r=>Object.entries(filters).every(([k,v])=>r[k]===v));},
 async processQueue(serverId){return api.syncServer(serverId);},
 retryOperation(operationId,serverId){exec("UPDATE _dotas_queue SET state='pending',error=NULL WHERE operation_id=? AND server_id=?",[operationId,serverId]);},
-confirmOperation(operationId,serverId,response){if(response?.confirmed!==true||response.operationId!==operationId)throw Error('Confirmação inválida');exec('DELETE FROM _dotas_queue WHERE operation_id=? AND server_id=?',[operationId,serverId]);},
+confirmOperation(operationId,serverId,response){const key=JSON.stringify([serverId,operationId]);if(receipts.get(key)!==response||!response||response.confirmed!==true||response.operationId!==operationId)throw Error('Confirmação inválida ou não recebida pelo transporte');return tx(()=>{const op=api.getQueue({operationId,serverId})[0];if(!op)return;exec('INSERT OR IGNORE INTO _dotas_ack VALUES (?,?)',[operationId,serverId]);exec('DELETE FROM _dotas_queue WHERE operation_id=? AND server_id=?',[operationId,serverId]);if(!api.getQueue().some(q=>q.table===op.table&&q.id===op.id))exec('UPDATE '+ident(op.table)+' SET synced_at=? WHERE id=?',[now(),op.id]);receipts.delete(key);});},
 removeOperation(operationId){if(api.getQueue({operationId}).length)throw Error('Operação ainda não confirmada');},
 getQueueStatus(serverId){const q=api.getQueue(serverId?{serverId}:{});return {pending:q.length,failed:q.filter(x=>x.state==='error').length};},
-async sync(){if(running)return running;running=(async()=>{for(const s of api.listServers().filter(s=>s.enabled))await api.syncServer(s.id);})();try{return await running;}finally{running=null;}},
-async syncServer(serverId){if(!server(serverId).enabled)return;await api.push(serverId);for(const r of exec('SELECT table_name FROM _dotas_links WHERE server_id=?',[serverId]))await api.pull(serverId,r.table_name);},
-async syncTable(table,serverId){await api.push(serverId,{table});return api.pull(serverId,table);},
-async push(serverId,options={}){for(const op of api.getQueue({serverId})){if(options.table&&op.table!==options.table)continue;try{const result=await api.sendOperation(serverId,op);api.confirmOperation(op.operationId,serverId,result);}catch(e){exec("UPDATE _dotas_queue SET state='error',error=? WHERE operation_id=? AND server_id=?",[String(e.message||e),op.operationId,serverId]);break;}}},
-async pull(serverId,table,filters={}){const cursor=exec('SELECT cursor FROM _dotas_cursor WHERE server_id=? AND table_name=?',[serverId,table])[0]?.cursor||null;const result=await api.receiveUpdates(serverId,table,cursor);if(!Array.isArray(result.operations)||typeof result.cursor!=='string')throw Error('Resposta inválida');return tx(()=>{apply(serverId,result.operations);exec('INSERT INTO _dotas_cursor VALUES (?,?,?) ON CONFLICT(server_id,table_name) DO UPDATE SET cursor=excluded.cursor',[serverId,table,result.cursor]);});},
+async sync(){if(running)return running;running=(async()=>{const results=[];for(const s of api.listServers().filter(s=>s.enabled)){try{await api.syncServer(s.id);results.push({serverId:s.id,ok:true});}catch(e){results.push({serverId:s.id,ok:false,error:e.message});}}return results;})();try{return await running;}finally{running=null;}},
+async syncServer(serverId){return locked(serverId,async()=>{if(!server(serverId).enabled)return;await pushInternal(serverId);for(const r of exec('SELECT table_name FROM _dotas_links WHERE server_id=?',[serverId]))await pullInternal(serverId,r.table_name);});},
+async syncTable(table,serverId){return locked(serverId,async()=>{await pushInternal(serverId,{table});return pullInternal(serverId,table);});},
+async push(serverId,options={}){return locked(serverId,()=>pushInternal(serverId,options));},
+async pull(serverId,table,filters={}){return locked(serverId,()=>pullInternal(serverId,table,filters));},
 applyRemote(serverId,operations){return tx(()=>apply(serverId,operations));},
 startSync(interval=5000){api.stopSync();timer=setInterval(()=>api.sync().catch(e=>console.warn('SQLite sync:',e.message)),Math.max(1000,interval));},stopSync(){clearInterval(timer);timer=null;},
 getSyncStatus(serverId){return {...api.getQueueStatus(serverId),automatic:!!timer};},
@@ -205,7 +212,45 @@ backup(){return new Blob([engine.capi.sqlite3_js_db_export(db.pointer)],{type:'a
 async restore(file,options={}){if(!options.confirm)throw Error('Confirmação obrigatória');if(api.getQueue().length)throw Error('Fila pendente');throw Error('Restauração OPFS requer fechamento e validação externa; não habilitada nesta versão');},
 checkIntegrity(){return exec('PRAGMA integrity_check');},optimize(){exec('PRAGMA optimize');},getStorageInfo(){return navigator.storage.estimate();}
 };
-function apply(serverId,operations){for(const op of operations){if(!targets(op.table).includes(serverId))throw Error('Tabela não vinculada');if(api.getQueue().some(q=>q.table===op.table&&q.id===op.id))throw Error('Alteração local pendente');if(op.operation==='create'&&rows(op.table,{id:op.id}).length)throw Error('Registro remoto já existe');mutate(op.operation,op.table,op.id,op.data,true);}}
+async function pushInternal(serverId,options={}){
+ if(!server(serverId).enabled)return;
+ for(const op of api.getQueue({serverId})){
+  if(options.table&&op.table!==options.table)continue;
+  if(!server(serverId).enabled)break;
+  if(op.dependencies.some(dep=>api.getQueue({operationId:dep}).length))break;
+  try{
+   const result=await api.sendOperation(serverId,op);
+   const key=JSON.stringify([serverId,op.operationId]);
+   receipts.set(key,result);
+   try{api.confirmOperation(op.operationId,serverId,result);}finally{receipts.delete(key);}
+  }catch(e){exec("UPDATE _dotas_queue SET state='error',error=? WHERE operation_id=? AND server_id=?",[String(e.message||e),op.operationId,serverId]);throw e;}
+ }
+}
+async function pullInternal(serverId,table,filters={}){
+ if(!server(serverId).enabled)return;
+ const cursor=exec('SELECT cursor FROM _dotas_cursor WHERE server_id=? AND table_name=?',[serverId,table])[0]?.cursor||null;
+ const result=await api.receiveUpdates(serverId,table,cursor);
+ if(!Array.isArray(result.operations)||typeof result.cursor!=='string'||result.operations.some(o=>o.table!==table))throw Error('Resposta inválida');
+ return tx(()=>{apply(serverId,result.operations);exec('INSERT INTO _dotas_cursor VALUES (?,?,?) ON CONFLICT(server_id,table_name) DO UPDATE SET cursor=excluded.cursor',[serverId,table,result.cursor]);});
+}
+function apply(serverId,operations){
+ for(const op of operations){
+  if(!op.operationId||!op.id||!targets(op.table).includes(serverId))throw Error('Operação remota inválida');
+  if(exec('SELECT 1 FROM _dotas_inbox WHERE server_id=? AND operation_id=?',[serverId,op.operationId]).length)continue;
+  if(!exec('SELECT 1 FROM _dotas_ack WHERE server_id=? AND operation_id=?',[serverId,op.operationId]).length){
+   const local=api.getQueue().filter(q=>q.table===op.table&&q.id===op.id);
+   if(local.some(q=>q.operation==='create'||q.operation==='delete')||(local.length&&op.operation!=='update'))throw Error('Conflito estrutural pendente');
+   if(op.operation==='update'&&local.length){
+    const keys=new Set(local.flatMap(q=>Object.keys(q.data||{})).filter(k=>!['updated_at','synced_at'].includes(k)));
+    if(Object.keys(op.data||{}).some(k=>keys.has(k)))throw Error('Conflito de campo pendente');
+    const changes={...op.data};delete changes.updated_at;delete changes.synced_at;
+    if(Object.keys(changes).length)mutate('update',op.table,op.id,changes,true);
+    exec('UPDATE '+ident(op.table)+' SET synced_at=NULL WHERE id=?',[op.id]);
+   }else{mutate(op.operation,op.table,op.id,op.data,true);}
+  }
+  exec('INSERT INTO _dotas_inbox VALUES (?,?)',[serverId,op.operationId]);
+ }
+}
 $.sqlite=Object.freeze(api);
 })(self.jQuery);
 
