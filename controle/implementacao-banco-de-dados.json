@@ -1,0 +1,535 @@
+{
+  "schema_version": 1,
+  "projeto": "Dotas Sistema Base",
+  "modulo": "Banco de dados e sincronização",
+  "baseline": "0.0.0",
+  "ambiente": "development",
+  "status": "pendente",
+  "decisoes_aprovadas": {
+    "persistencia": "MySQL"
+  },
+  "politica": "Nenhuma arquitetura anterior é obrigatória. Etapas de planejamento devem produzir decisões explícitas antes da implementação. Não pressupor ORM, banco local, protocolo, esquema ou mecanismo de sincronização.",
+  "agentes": {
+    "planejamento": "agentes/planejamento.md",
+    "organizacao": "agentes/organizacao.md",
+    "banco": "agentes/banco-de-dados.md",
+    "contratos": "agentes/contratos-de-dados.md",
+    "desenvolvimento": "agentes/desenvolvimento.md",
+    "auditoria": "agentes/auditoria.md",
+    "documentacao": "agentes/documentacao.md (inativo até autorização final)"
+  },
+  "ciclo": [
+    "planejamento",
+    "organizacao",
+    "execucao_individual",
+    "testes",
+    "auditoria_individual",
+    "correcao_e_reauditoria_se_necessario",
+    "auditoria_integrada",
+    "validacao"
+  ],
+  "estados": [
+    "pendente",
+    "em_execucao",
+    "em_auditoria",
+    "bloqueada",
+    "reaberta",
+    "concluida"
+  ],
+  "progresso": {
+    "metodo": "tarefas concluidas / tarefas aplicaveis * 100",
+    "derivado": true,
+    "exigir_evidencia": true
+  },
+  "etapas": [
+    {
+      "id": "BD-01",
+      "titulo": "Fundamentos e requisitos",
+      "status": "pendente",
+      "depende_de": [],
+      "inicio": null,
+      "fim": null,
+      "tarefas": [
+        {
+          "id": "BD-01-T01",
+          "descricao": "Definir objetivos e limites",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-01-T02",
+          "descricao": "Levantar requisitos de persistência e sincronização",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-01-T03",
+          "descricao": "Definir cenários online/offline e topologia sem presumir necessidade de banco local",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-01-T04",
+          "descricao": "Aprovar decisões arquiteturais",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        }
+      ],
+      "decisoes": [],
+      "auditorias": [],
+      "bloqueios": [],
+      "criterio_saida": "Tarefas aplicáveis validadas, decisões autorizadas e nenhum achado impeditivo aberto."
+    },
+    {
+      "id": "BD-02",
+      "titulo": "Contratos de informações",
+      "status": "pendente",
+      "depende_de": [
+        "BD-01"
+      ],
+      "inicio": null,
+      "fim": null,
+      "tarefas": [
+        {
+          "id": "BD-02-T01",
+          "descricao": "Definir convenções de nomes, tipos e semântica",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-02-T02",
+          "descricao": "Definir produtores, consumidores e fonte de verdade",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-02-T03",
+          "descricao": "Definir validação, erros e compatibilidade",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-02-T04",
+          "descricao": "Aprovar contratos iniciais antes da implementação",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        }
+      ],
+      "decisoes": [],
+      "auditorias": [],
+      "bloqueios": [],
+      "criterio_saida": "Tarefas aplicáveis validadas, decisões autorizadas e nenhum achado impeditivo aberto."
+    },
+    {
+      "id": "BD-03",
+      "titulo": "Infraestrutura MySQL",
+      "status": "pendente",
+      "depende_de": [
+        "BD-02"
+      ],
+      "inicio": null,
+      "fim": null,
+      "tarefas": [
+        {
+          "id": "BD-03-T01",
+          "descricao": "Definir versão suportada e estratégia de acesso",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-03-T02",
+          "descricao": "Configurar conexão privada e gestão de credenciais",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-03-T03",
+          "descricao": "Definir transações, pool, timeouts e tratamento de falhas",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-03-T04",
+          "descricao": "Testar conexão e recuperação",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        }
+      ],
+      "decisoes": [],
+      "auditorias": [],
+      "bloqueios": [],
+      "criterio_saida": "Tarefas aplicáveis validadas, decisões autorizadas e nenhum achado impeditivo aberto."
+    },
+    {
+      "id": "BD-04",
+      "titulo": "Estrutura e evolução de esquema",
+      "status": "pendente",
+      "depende_de": [
+        "BD-03"
+      ],
+      "inicio": null,
+      "fim": null,
+      "tarefas": [
+        {
+          "id": "BD-04-T01",
+          "descricao": "Definir padrões de tabelas, identificadores e integridade",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-04-T02",
+          "descricao": "Definir estratégia de migrations e reversão segura",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-04-T03",
+          "descricao": "Definir índices e restrições conforme contratos",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-04-T04",
+          "descricao": "Validar esquema em ambiente isolado",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        }
+      ],
+      "decisoes": [],
+      "auditorias": [],
+      "bloqueios": [],
+      "criterio_saida": "Tarefas aplicáveis validadas, decisões autorizadas e nenhum achado impeditivo aberto."
+    },
+    {
+      "id": "BD-05",
+      "titulo": "Camada de operações",
+      "status": "pendente",
+      "depende_de": [
+        "BD-04"
+      ],
+      "inicio": null,
+      "fim": null,
+      "tarefas": [
+        {
+          "id": "BD-05-T01",
+          "descricao": "Definir interfaces de acesso e responsabilidades",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-05-T02",
+          "descricao": "Implementar operações autorizadas e validação",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-05-T03",
+          "descricao": "Testar atomicidade, concorrência e erros",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-05-T04",
+          "descricao": "Verificar separação entre contratos e persistência",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        }
+      ],
+      "decisoes": [],
+      "auditorias": [],
+      "bloqueios": [],
+      "criterio_saida": "Tarefas aplicáveis validadas, decisões autorizadas e nenhum achado impeditivo aberto."
+    },
+    {
+      "id": "BD-06",
+      "titulo": "Arquitetura de sincronização",
+      "status": "pendente",
+      "depende_de": [
+        "BD-05"
+      ],
+      "inicio": null,
+      "fim": null,
+      "tarefas": [
+        {
+          "id": "BD-06-T01",
+          "descricao": "Definir direção, autoridade e granularidade da sincronização",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-06-T02",
+          "descricao": "Comparar mecanismos de captura de alterações e transporte",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-06-T03",
+          "descricao": "Definir identificação, ordenação, exclusões e conflitos",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-06-T04",
+          "descricao": "Aprovar protocolo e critérios de consistência",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        }
+      ],
+      "decisoes": [],
+      "auditorias": [],
+      "bloqueios": [],
+      "criterio_saida": "Tarefas aplicáveis validadas, decisões autorizadas e nenhum achado impeditivo aberto."
+    },
+    {
+      "id": "BD-07",
+      "titulo": "Motor de sincronização",
+      "status": "pendente",
+      "depende_de": [
+        "BD-06"
+      ],
+      "inicio": null,
+      "fim": null,
+      "tarefas": [
+        {
+          "id": "BD-07-T01",
+          "descricao": "Implementar mecanismo aprovado de captura e envio",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-07-T02",
+          "descricao": "Implementar recebimento, confirmação e deduplicação",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-07-T03",
+          "descricao": "Implementar recuperação, retentativas e tratamento de conflitos",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-07-T04",
+          "descricao": "Testar interrupções, duplicidades e concorrência",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        }
+      ],
+      "decisoes": [],
+      "auditorias": [],
+      "bloqueios": [],
+      "criterio_saida": "Tarefas aplicáveis validadas, decisões autorizadas e nenhum achado impeditivo aberto."
+    },
+    {
+      "id": "BD-08",
+      "titulo": "Comunicação e segurança",
+      "status": "pendente",
+      "depende_de": [
+        "BD-07"
+      ],
+      "inicio": null,
+      "fim": null,
+      "tarefas": [
+        {
+          "id": "BD-08-T01",
+          "descricao": "Definir contratos de comunicação e autenticação entre participantes",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-08-T02",
+          "descricao": "Implementar interfaces autorizadas e controle de acesso",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-08-T03",
+          "descricao": "Validar proteção de credenciais e limites de exposição",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-08-T04",
+          "descricao": "Testar falhas de rede e acessos indevidos",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        }
+      ],
+      "decisoes": [],
+      "auditorias": [],
+      "bloqueios": [],
+      "criterio_saida": "Tarefas aplicáveis validadas, decisões autorizadas e nenhum achado impeditivo aberto."
+    },
+    {
+      "id": "BD-09",
+      "titulo": "Operação e observabilidade",
+      "status": "pendente",
+      "depende_de": [
+        "BD-08"
+      ],
+      "inicio": null,
+      "fim": null,
+      "tarefas": [
+        {
+          "id": "BD-09-T01",
+          "descricao": "Definir indicadores, logs sem segredos e diagnóstico",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-09-T02",
+          "descricao": "Definir backup, restauração e retenção",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-09-T03",
+          "descricao": "Implementar ferramentas autorizadas de acompanhamento",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-09-T04",
+          "descricao": "Testar recuperação e operação degradada",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        }
+      ],
+      "decisoes": [],
+      "auditorias": [],
+      "bloqueios": [],
+      "criterio_saida": "Tarefas aplicáveis validadas, decisões autorizadas e nenhum achado impeditivo aberto."
+    },
+    {
+      "id": "BD-10",
+      "titulo": "Painel de desenvolvimento",
+      "status": "pendente",
+      "depende_de": [
+        "BD-09"
+      ],
+      "inicio": null,
+      "fim": null,
+      "tarefas": [
+        {
+          "id": "BD-10-T01",
+          "descricao": "Projetar leitura segura deste cronograma",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-10-T02",
+          "descricao": "Exibir etapas, tarefas, estados e evidências",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-10-T03",
+          "descricao": "Validar progresso derivado e restrição ao desenvolvimento",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-10-T04",
+          "descricao": "Auditar ausência de exposição de informações privadas",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        }
+      ],
+      "decisoes": [],
+      "auditorias": [],
+      "bloqueios": [],
+      "criterio_saida": "Tarefas aplicáveis validadas, decisões autorizadas e nenhum achado impeditivo aberto."
+    },
+    {
+      "id": "BD-11",
+      "titulo": "Auditoria integrada e aceite",
+      "status": "pendente",
+      "depende_de": [
+        "BD-10"
+      ],
+      "inicio": null,
+      "fim": null,
+      "tarefas": [
+        {
+          "id": "BD-11-T01",
+          "descricao": "Executar testes de integração, segurança, desempenho e recuperação",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-11-T02",
+          "descricao": "Reabrir e corrigir achados impeditivos",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-11-T03",
+          "descricao": "Validar contratos, consistência e regressões",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        },
+        {
+          "id": "BD-11-T04",
+          "descricao": "Aguardar aprovação final e consolidação documental",
+          "status": "pendente",
+          "criterio_aceite": "Resultado verificável da tarefa, aprovado conforme critérios detalhados no planejamento da etapa.",
+          "evidencias": []
+        }
+      ],
+      "decisoes": [],
+      "auditorias": [],
+      "bloqueios": [],
+      "criterio_saida": "Tarefas aplicáveis validadas, decisões autorizadas e nenhum achado impeditivo aberto."
+    }
+  ],
+  "governanca": "Arquivo operacional autorizado. Atualizar estados somente com evidências; registrar commit, testes, decisões e bloqueios. Reabrir tarefas quando necessário. Não alterar README ou demais documentos congelados. Não publicar, alterar fase ou infraestrutura sem autorização.",
+  "integracao_painel": {
+    "etapa": "BD-10",
+    "somente_desenvolvimento": true,
+    "status": "pendente",
+    "expor_segredos": false
+  }
+}
