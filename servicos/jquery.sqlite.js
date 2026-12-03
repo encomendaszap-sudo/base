@@ -1,5 +1,5 @@
 /*
-Dotas SQLite — versão 1.0.2
+Dotas SQLite — versão 1.1.0
 
 # AGENTS.md — Serviço SQLite / jQuery
 
@@ -15,17 +15,17 @@ Leia ../AGENTS.md e este arquivo integralmente antes de alterar o módulo. Este 
 - Recebimento remoto não gera nova fila. Preservar alterações locais pendentes, impedir ciclos e tratar conflitos de mesmo campo conforme regras do software. Dependências devem respeitar ordem e atomicidade.
 - Permissões, validações de negócio e deduplicação definitiva são responsabilidades do servidor. Não aceitar SQL arbitrário do cliente, não expor credenciais, não usar dados privados em ambiente demonstrativo.
 - Não substituir OPFS por armazenamento volátil silenciosamente. Não prometer funcionamento offline integral sem testar recarga e dependências.
-- Preservar as 49 assinaturas públicas catalogadas neste arquivo. Alterações incompatíveis exigem autorização. Não confundir função exposta com funcionalidade validada.
+- Preservar as 78 assinaturas públicas catalogadas neste arquivo. Alterações incompatíveis exigem autorização. Não confundir função exposta com funcionalidade validada.
 
 ## Manutenção e versão própria
-Versão atual do módulo: 1.0.2, registrada no cabeçalho deste arquivo. A cada alteração funcional ou correção do módulo, incrementar sua versão própria (patch para correção, minor para adição compatível; major somente mediante autorização de quebra). Atualizar o cabeçalho, documentação interna, referências de cache e versão/cache global conforme regras do projeto. A versão do módulo é independente da versão geral. Alterações exclusivamente documentais não incrementam versão funcional.
+Versão atual do módulo: 1.1.0, registrada no cabeçalho deste arquivo. A cada alteração funcional ou correção do módulo, incrementar sua versão própria (patch para correção, minor para adição compatível; major somente mediante autorização de quebra). Atualizar o cabeçalho, documentação interna, referências de cache e versão/cache global conforme regras do projeto. A versão do módulo é independente da versão geral. Alterações exclusivamente documentais não incrementam versão funcional.
 A cada alteração, atualizar imediatamente a documentação local: assinaturas, parâmetros, retornos, efeitos, erros, invariantes, limitações, exemplos e evidências de testes afetados. Registrar mudanças na seção de histórico local. Esta manutenção documental do módulo é expressamente autorizada pelo responsável, mesmo durante desenvolvimento; não implica liberar outros documentos congelados.
 Antes de concluir, conferir código e documentação, executar testes disponíveis e registrar os não executados. Não afirmar validação sem evidência. Não alterar infraestrutura, fase, outros módulos ou autenticação fora do escopo autorizado.
 
 
 # Serviço SQLite — extensão jQuery
 
-Versão própria do módulo: **1.0.2** (independente da versão geral). Ambiente: desenvolvimento. Estado: implementação inicial, não validada em navegador. Não utilizar dados privados reais.
+Versão própria do módulo: **1.1.0** (independente da versão geral). Ambiente: desenvolvimento. Estado: implementação inicial, não validada em navegador. Não utilizar dados privados reais.
 
 ## Manutenção obrigatória
 
@@ -37,7 +37,7 @@ Interface React → $.sqlite → Worker dedicado → SQLite WASM / OPFS → fila
 
 O serviço é importado por index.html após jQuery 3.7.1. A fachada e o núcleo estão neste arquivo, executado também como Worker. A inicialização é explícita; todas as chamadas da fachada retornam Promise. Não há hash nem revisão de registros. UPDATE envia apenas os campos solicitados. IDs são permanentes. O armazenamento OPFS depende de navegador compatível e contexto seguro; não há fallback volátil.
 
-## API proposta e exposta (49 funções)
+## API original (49 funções), complementada abaixo
 
 ```js
 // Banco
@@ -146,7 +146,12 @@ Nenhum teste de navegador ou integração MySQL foi executado. Não há autoriza
 
 Datas automáticas e migração aditiva de tabelas existentes; bloqueio por servidor; confirmação restrita ao retorno do transporte; deduplicação de recebimento e eco; dependências explícitas aguardam todas as confirmações; campos distintos são conciliados, conflitos estruturais ou de mesmo campo bloqueiam o cursor sem descartar dados. Ainda não há resolução manual de conflitos, restauração, fila READ automática, carga inicial, atomicidade remota de grupos ou teste de navegador. Datas migradas são estimadas no momento da migração, não datas históricas recuperadas.
 
+## Migrações 1.1.0
+API adicional (29): createMigration registerMigration runMigration migrate rollbackMigration rollback listMigrations getMigration getMigrationStatus getMigrationHistory getPendingMigrations validateMigration validateMigrations getSchemaVersion compareSchema previewMigration exportMigrations importMigrations renameTable addColumn removeColumn renameColumn alterColumn createIndex dropIndex listIndexes addConstraint removeConstraint getSchema.
+Definição JSON {id,name,dependencies,up,down}; ações declarativas, sem SQL arbitrário. Registro imutável, ordenação topológica, histórico persistente, transação por migração e verificação de integridade. migrate/rollback podem concluir parcialmente o conjunto, nunca uma migração individual. getSchemaVersion retorna IDs aplicados. previewMigration retorna plano, não executa simulação SQL. compareSchema compara representação exata. Alterações estruturais em tabelas vinculadas ou com fila são bloqueadas; migração remota não implementada. Confirmação confirmDestructive:true necessária para remoções em migrações. alterColumn/addConstraint/removeConstraint rejeitam explicitamente até existir reconstrução segura de tabela. Testes reais de SQLite/OPFS pendentes.
 ## Histórico do módulo
+- 1.1.0 — motor declarativo de migrações e API estrutural; validação estática, reconstrução e simulação real pendentes.
+
 
 - 0.0.1 — implementação inicial das 49 assinaturas, Worker, fila e AJAX; validação prática pendente. Regras locais de manutenção e versionamento estabelecidas.
 
@@ -169,14 +174,14 @@ const tx=fn=>{exec('BEGIN IMMEDIATE');try{const v=fn();exec('COMMIT');return v;}
 const json=JSON.stringify, parse=JSON.parse;
 const rows=(table,filters={},options={})=>{const keys=Object.keys(filters||{}), bind=[];let sql='SELECT * FROM '+ident(table);if(keys.length)sql+=' WHERE '+keys.map(k=>{if(filters[k]===null)return ident(k)+' IS NULL';bind.push(filters[k]);return ident(k)+' = ?';}).join(' AND ');if(options.orderBy)sql+=' ORDER BY '+ident(options.orderBy)+(options.order==='DESC'?' DESC':' ASC');if(options.limit!==undefined){if(!Number.isSafeInteger(options.limit)||options.limit<0)throw Error('Limite inválido');sql+=' LIMIT ?';bind.push(options.limit);}return exec(sql,bind);};
 const server=id=>{const r=exec('SELECT * FROM _dotas_servers WHERE id=?',[id])[0];if(!r)throw Error('Servidor inexistente');return {...parse(r.config),id:r.id};};
-const targets=table=>exec('SELECT server_id FROM _dotas_links WHERE table_name=?',[table]).map(r=>r.server_id);
+const targets=table=>exec('SELECT server_id FROM _dotas_links WHERE table_name=? COLLATE NOCASE',[table]).map(r=>r.server_id);
 function enqueue(operation,table,id,data,dependencies=[]){ident(table);if(!['create','read','update','delete'].includes(operation)||!Array.isArray(dependencies)||dependencies.some(d=>typeof d!=='string'))throw Error('Operação ou dependência inválida');for(const dep of dependencies){if(!api.getQueue({operationId:dep}).length&&!exec('SELECT 1 FROM _dotas_ack WHERE operation_id=?',[dep]).length)throw Error('Dependência desconhecida');}const op={operationId:uid(),operation,table,id,data,dependencies,createdAt:now()};for(const s of targets(table))exec('INSERT INTO _dotas_queue VALUES (?,?,?,?,?)',[op.operationId,s,json(op),'pending',null]);return op;}
 function mutate(operation,table,id,data,remote=false){const t=ident(table);if(operation==='create'){data={...data,id:data.id||id||uid()};if(!remote){data.created_at=now();data.updated_at=data.created_at;data.synced_at=null;}else{data.created_at=data.created_at||now();data.updated_at=data.updated_at||data.created_at;data.synced_at=now();}const keys=Object.keys(data);exec('INSERT INTO '+t+' ('+keys.map(ident).join(',')+') VALUES ('+keys.map(()=>'?').join(',')+')',keys.map(k=>data[k]));id=data.id;}else if(operation==='update'){if(Object.hasOwn(data,'id')||(!remote&&['created_at','updated_at','synced_at'].some(k=>Object.hasOwn(data,k))))throw Error('Campo de controle imutável');data={...data,...(remote?{synced_at:now()}:{updated_at:now(),synced_at:null})};const keys=Object.keys(data);if(!keys.length)throw Error('Alteração vazia');if(!rows(table,{id}).length)throw Error('Registro inexistente');exec('UPDATE '+t+' SET '+keys.map(k=>ident(k)+'=?').join(',')+' WHERE id=?',[...keys.map(k=>data[k]),id]);}else if(operation==='delete'){exec('DELETE FROM '+t+' WHERE id=?',[id]);}else throw Error('Operação inválida');if(!remote){if(data){data={...data};delete data.synced_at;}enqueue(operation,table,id,data);}return id;}
 const api={
-async init(database='dotas',options={}){if(!/^[a-zA-Z0-9_-]+$/.test(database))throw Error('Nome inválido');if(db){if(name!==database)throw Error('Banco já aberto');return api;}if(opening)return opening;opening=(async()=>{engine=await import('https://cdn.jsdelivr.net/npm/@sqlite.org/sqlite-wasm@3.50.4-build1/index.mjs').then(m=>m.default());const pool=await engine.installOpfsSAHPoolVfs({name:'dotas-'+database});db=new pool.OpfsSAHPoolDb('/'+database+'.sqlite3');name=database;exec('PRAGMA foreign_keys=ON');exec('CREATE TABLE IF NOT EXISTS _dotas_servers(id TEXT PRIMARY KEY,config TEXT NOT NULL); CREATE TABLE IF NOT EXISTS _dotas_links(table_name TEXT,server_id TEXT,PRIMARY KEY(table_name,server_id)); CREATE TABLE IF NOT EXISTS _dotas_queue(operation_id TEXT,server_id TEXT,payload TEXT,state TEXT,error TEXT,PRIMARY KEY(operation_id,server_id)); CREATE TABLE IF NOT EXISTS _dotas_cursor(server_id TEXT,table_name TEXT,cursor TEXT,PRIMARY KEY(server_id,table_name)); CREATE TABLE IF NOT EXISTS _dotas_ack(operation_id TEXT,server_id TEXT,PRIMARY KEY(operation_id,server_id)); CREATE TABLE IF NOT EXISTS _dotas_inbox(server_id TEXT,operation_id TEXT,PRIMARY KEY(server_id,operation_id));');for(const table of api.listTables()){const cols=api.describeTable(table).map(x=>x.name);for(const field of ['created_at','updated_at','synced_at'])if(!cols.includes(field))exec('ALTER TABLE '+ident(table)+' ADD COLUMN '+ident(field)+' TEXT');exec('UPDATE '+ident(table)+' SET created_at=COALESCE(created_at,?),updated_at=COALESCE(updated_at,?)',[now(),now()]);}if(options.autoSync)api.startSync(options.interval||5000);return api;})();try{return await opening;}catch(e){db?.close();db=null;throw e;}finally{opening=null;}},
+async init(database='dotas',options={}){if(!/^[a-zA-Z0-9_-]+$/.test(database))throw Error('Nome inválido');if(db){if(name!==database)throw Error('Banco já aberto');return api;}if(opening)return opening;opening=(async()=>{engine=await import('https://cdn.jsdelivr.net/npm/@sqlite.org/sqlite-wasm@3.50.4-build1/index.mjs').then(m=>m.default());const pool=await engine.installOpfsSAHPoolVfs({name:'dotas-'+database});db=new pool.OpfsSAHPoolDb('/'+database+'.sqlite3');name=database;exec('PRAGMA foreign_keys=ON');exec('CREATE TABLE IF NOT EXISTS _dotas_servers(id TEXT PRIMARY KEY,config TEXT NOT NULL); CREATE TABLE IF NOT EXISTS _dotas_links(table_name TEXT,server_id TEXT,PRIMARY KEY(table_name,server_id)); CREATE TABLE IF NOT EXISTS _dotas_queue(operation_id TEXT,server_id TEXT,payload TEXT,state TEXT,error TEXT,PRIMARY KEY(operation_id,server_id)); CREATE TABLE IF NOT EXISTS _dotas_cursor(server_id TEXT,table_name TEXT,cursor TEXT,PRIMARY KEY(server_id,table_name)); CREATE TABLE IF NOT EXISTS _dotas_ack(operation_id TEXT,server_id TEXT,PRIMARY KEY(operation_id,server_id)); CREATE TABLE IF NOT EXISTS _dotas_inbox(server_id TEXT,operation_id TEXT,PRIMARY KEY(server_id,operation_id));');exec('CREATE TABLE IF NOT EXISTS _dotas_migrations(id TEXT PRIMARY KEY,definition TEXT NOT NULL,applied INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS _dotas_migration_history(seq INTEGER PRIMARY KEY,id TEXT,direction TEXT,status TEXT,at TEXT,duration INTEGER,error TEXT);');for(const table of api.listTables()){const cols=api.describeTable(table).map(x=>x.name);for(const field of ['created_at','updated_at','synced_at'])if(!cols.includes(field))exec('ALTER TABLE '+ident(table)+' ADD COLUMN '+ident(field)+' TEXT');exec('UPDATE '+ident(table)+' SET created_at=COALESCE(created_at,?),updated_at=COALESCE(updated_at,?)',[now(),now()]);}if(options.autoSync)api.startSync(options.interval||5000);return api;})();try{return await opening;}catch(e){db?.close();db=null;throw e;}finally{opening=null;}},
 createTable(table,schema,options={}){const fields={...schema,id:'TEXT PRIMARY KEY NOT NULL',created_at:'TEXT NOT NULL',updated_at:'TEXT NOT NULL',synced_at:'TEXT'};const defs=Object.entries(fields).map(([k,v])=>{if(!/^(TEXT|INTEGER|REAL|BLOB|NUMERIC)( PRIMARY KEY)?( NOT NULL)?$/i.test(v))throw Error('Tipo inválido');return ident(k)+' '+v;});return exec('CREATE TABLE IF NOT EXISTS '+ident(table)+' ('+defs.join(',')+')');},
-updateTable(table,changes){return tx(()=>{for(const [k,v] of Object.entries(changes)){if(!/^(TEXT|INTEGER|REAL|BLOB|NUMERIC)$/i.test(v))throw Error('Tipo inválido');exec('ALTER TABLE '+ident(table)+' ADD COLUMN '+ident(k)+' '+v);}});},
-dropTable(table){return tx(()=>{if(api.getQueue().some(x=>x.table===table)||targets(table).length)throw Error('Tabela vinculada ou pendente');exec('DROP TABLE '+ident(table));});},
+updateTable(table,changes){return tx(()=>structural('updateTable',{table,changes}));},
+dropTable(table){return tx(()=>{tableGuard(table);exec('DROP TABLE '+ident(table));});},
 listTables(){return exec("SELECT name FROM sqlite_master WHERE type='table' AND substr(name,1,7) <> '_dotas_' AND substr(name,1,7) <> 'sqlite_'").map(r=>r.name);},
 describeTable(table){return exec('PRAGMA table_info('+ident(table)+')');},
 create(table,data){return tx(()=>mutate('create',table,null,data));},
@@ -251,6 +256,65 @@ function apply(serverId,operations){
   exec('INSERT INTO _dotas_inbox VALUES (?,?)',[serverId,op.operationId]);
  }
 }
+
+// Motor declarativo de migrações. DDL local somente; nunca envia SQL ao servidor.
+const controls=new Set(['id','created_at','updated_at','synced_at']);
+const field=(k)=>{ident(k);if(controls.has(k.toLowerCase()))throw Error('Campo reservado');return ident(k);};
+const type=v=>{if(typeof v!=='string'||!/^(TEXT|INTEGER|REAL|BLOB|NUMERIC)( NOT NULL)?$/i.test(v))throw Error('Tipo inválido');return v;};
+const tableGuard=t=>{ident(t);if(!api.describeTable(t).length)throw Error('Tabela inexistente');if(locks.size||running||targets(t).length||api.getQueue().some(q=>q.table.toLowerCase()===t.toLowerCase()))throw Error('Alteração estrutural bloqueada: sincronização ou vínculo ativo');};
+const actions=['createTable','updateTable','dropTable','renameTable','addColumn','removeColumn','renameColumn','alterColumn','createIndex','dropIndex','addConstraint','removeConstraint'];
+function structural(action,a){
+ const t=a.table;
+ if(action==='createTable'){if(api.describeTable(t).length)throw Error('Tabela já existe');return api.createTable(t,a.schema);}
+ tableGuard(t);const q=ident(t);
+ switch(action){
+ case 'updateTable':for(const [k,v] of Object.entries(a.changes))exec('ALTER TABLE '+q+' ADD COLUMN '+field(k)+' '+type(v));break;
+ case 'dropTable':exec('DROP TABLE '+q);break;
+ case 'renameTable':if(api.describeTable(a.name).length)throw Error('Destino existente');exec('ALTER TABLE '+q+' RENAME TO '+ident(a.name));break;
+ case 'addColumn':exec('ALTER TABLE '+q+' ADD COLUMN '+field(a.column)+' '+type(a.type));break;
+ case 'removeColumn':exec('ALTER TABLE '+q+' DROP COLUMN '+field(a.column));break;
+ case 'renameColumn':exec('ALTER TABLE '+q+' RENAME COLUMN '+field(a.column)+' TO '+field(a.name));break;
+ case 'createIndex':if(!Array.isArray(a.columns)||!a.columns.length)throw Error('Colunas obrigatórias');exec('CREATE '+(a.unique?'UNIQUE ':'')+'INDEX '+ident(a.name)+' ON '+q+' ('+a.columns.map(ident).join(',')+')');break;
+ case 'dropIndex':if(!api.listIndexes(t).some(i=>i.name===a.name&&i.origin==='c'))throw Error('Índice não removível');exec('DROP INDEX '+ident(a.name));break;
+ case 'alterColumn':case 'addConstraint':case 'removeConstraint':throw Error('Reconstrução de tabela ainda não habilitada: preservação de dependências obrigatória');
+ default:throw Error('Ação inválida');
+ }
+}
+function validateDefinition(m){if(!m||typeof m.id!=='string'||!/^[a-zA-Z0-9_.-]+$/.test(m.id)||typeof m.name!=='string'||!m.name.trim()||!Array.isArray(m.up)||!m.up.length||!Array.isArray(m.down)||!Array.isArray(m.dependencies||[])||(m.dependencies||[]).some(d=>typeof d!=='string'||d===m.id))throw Error('Migração inválida');for(const a of [...m.up,...m.down]){if(!a||!actions.includes(a.action))throw Error('Ação inválida');ident(a.table);}return JSON.parse(JSON.stringify({...m,dependencies:m.dependencies||[]}));}
+function definitions(){return exec('SELECT * FROM _dotas_migrations ORDER BY rowid').map(r=>({...parse(r.definition),applied:!!r.applied}));}
+function ordered(){const all=definitions(),map=new Map(all.map(m=>[m.id,m])),visiting=new Set(),done=new Set(),out=[];function visit(m){if(done.has(m.id))return;if(visiting.has(m.id))throw Error('Dependência circular');visiting.add(m.id);for(const d of m.dependencies){if(!map.has(d))throw Error('Dependência ausente: '+d);visit(map.get(d));}visiting.delete(m.id);done.add(m.id);out.push(m);}all.forEach(visit);return out;}
+function executeMigration(id,down,options={}){const m=definitions().find(x=>x.id===id);if(!m)throw Error('Migração inexistente');if(m.applied!==down)throw Error('Estado incompatível');if(down&&!m.down.length)throw Error('Migração irreversível');const all=ordered();if(down?all.some(x=>x.applied&&x.dependencies.includes(id)):m.dependencies.some(d=>!all.find(x=>x.id===d).applied))throw Error('Dependências impedem execução');const steps=down?m.down:m.up;if(steps.some(a=>['dropTable','removeColumn','alterColumn','removeConstraint'].includes(a.action))&&options.confirmDestructive!==true)throw Error('Confirmação destrutiva obrigatória');const started=Date.now();try{return tx(()=>{for(const a of steps)structural(a.action,a);if(exec('PRAGMA foreign_key_check').length)throw Error('Violação de chave estrangeira');if(!exec('PRAGMA integrity_check').every(r=>Object.values(r)[0]==='ok'))throw Error('Integridade inválida');exec('UPDATE _dotas_migrations SET applied=? WHERE id=?',[down?0:1,id]);exec('INSERT INTO _dotas_migration_history(id,direction,status,at,duration,error) VALUES (?,?,?,?,?,?)',[id,down?'down':'up','ok',now(),Date.now()-started,null]);return id;});}catch(e){exec('INSERT INTO _dotas_migration_history(id,direction,status,at,duration,error) VALUES (?,?,?,?,?,?)',[id,down?'down':'up','error',now(),Date.now()-started,e.message]);throw e;}}
+const migrationApi={
+ createMigration:validateDefinition,
+ registerMigration(m){m=validateDefinition(m);const old=definitions().find(x=>x.id===m.id);if(old){delete old.applied;if(json(old)!==json(m))throw Error('Definição imutável');return m.id;}exec('INSERT INTO _dotas_migrations VALUES (?,?,0)',[m.id,json(m)]);return m.id;},
+ runMigration(id,options){return executeMigration(id,false,options);},
+ migrate(options){return ordered().filter(m=>!m.applied).map(m=>executeMigration(m.id,false,options));},
+ rollbackMigration(id,options){return executeMigration(id,true,options);},
+ rollback(count=1,options){if(!Number.isSafeInteger(count)||count<1)throw Error('Quantidade inválida');return ordered().filter(m=>m.applied).reverse().slice(0,count).map(m=>executeMigration(m.id,true,options));},
+ listMigrations:definitions,getMigration(id){return definitions().find(m=>m.id===id)||null;},
+ getMigrationStatus(){const all=definitions();return {applied:all.filter(m=>m.applied).length,pending:all.filter(m=>!m.applied).length};},
+ getMigrationHistory(){return exec('SELECT * FROM _dotas_migration_history ORDER BY seq');},
+ getPendingMigrations(){return ordered().filter(m=>!m.applied);},
+ validateMigration:validateDefinition,validateMigrations(){ordered();return true;},
+ getSchemaVersion(){return ordered().filter(m=>m.applied).map(m=>m.id);},
+ compareSchema(expected){const actual=migrationApi.getSchema();return {equal:json(actual)===json(expected),actual,expected};},
+ previewMigration(id){const m=migrationApi.getMigration(id);if(!m)throw Error('Migração inexistente');return {id,steps:m.applied?m.down:m.up,executed:false};},
+ exportMigrations(){return definitions().map(({applied,...m})=>m);},
+ importMigrations(items){if(!Array.isArray(items))throw Error('Lista inválida');return tx(()=>{const ids=items.map(m=>migrationApi.registerMigration(m));ordered();return ids;});},
+ renameTable(table,name){return tx(()=>structural('renameTable',{table,name}));},
+ addColumn(table,column,type){return tx(()=>structural('addColumn',{table,column,type}));},
+ removeColumn(table,column,options={}){if(!options.confirmDestructive)throw Error('Confirmação obrigatória');return tx(()=>structural('removeColumn',{table,column}));},
+ renameColumn(table,column,name){return tx(()=>structural('renameColumn',{table,column,name}));},
+ alterColumn(table,column,type){return structural('alterColumn',{table,column,type});},
+ createIndex(table,name,columns,options={}){return tx(()=>structural('createIndex',{table,name,columns,unique:options.unique}));},
+ dropIndex(table,name){return tx(()=>structural('dropIndex',{table,name}));},
+ listIndexes(table){return exec('PRAGMA index_list('+ident(table)+')');},
+ addConstraint(table,constraint){return structural('addConstraint',{table,constraint});},
+ removeConstraint(table,name){return structural('removeConstraint',{table,name});},
+ getSchema(){return api.listTables().sort().map(table=>({table,columns:api.describeTable(table),indexes:migrationApi.listIndexes(table),sql:exec('SELECT sql FROM sqlite_master WHERE type=? AND name=?',['table',table])[0]?.sql}));}
+};
+Object.assign(api,migrationApi);
+
 $.sqlite=Object.freeze(api);
 })(self.jQuery);
 
@@ -259,7 +323,7 @@ self.dotasRequest=options=>new Promise((resolve,reject)=>{const id=++seq;pending
 self.onmessage=async ({data:m})=>{if(m.networkResult){const p=pending.get(m.networkResult);pending.delete(m.networkResult);if(p)m.error?p.reject(Error(m.error)):p.resolve(m.value);return;}try{const fn=self.jQuery.sqlite[m.method];if(typeof fn!=='function')throw Error('Método inválido');let value=await fn(...m.args);if(m.method==='init')value=true;self.postMessage({id:m.id,value});}catch(e){self.postMessage({id:m.id,error:e.message});}};
 
 }else{
-(function($){'use strict';const scriptUrl=document.currentScript.src;if(!$)return;let worker,seq=0;const pending=new Map(),requests=new Map();const methods='init createTable updateTable dropTable listTables describeTable create read update delete count exists transaction addServer updateServer removeServer listServers enableServer disableServer checkServer setServerPriority setTableServers enqueue getQueue processQueue retryOperation confirmOperation removeOperation getQueueStatus sync syncServer syncTable push pull applyRemote startSync stopSync getSyncStatus request sendOperation sendBatch receiveUpdates checkConnection abortRequest backup restore checkIntegrity optimize getStorageInfo'.split(' ');
+(function($){'use strict';const scriptUrl=document.currentScript.src;if(!$)return;let worker,seq=0;const pending=new Map(),requests=new Map();const methods='init createTable updateTable dropTable listTables describeTable create read update delete count exists transaction addServer updateServer removeServer listServers enableServer disableServer checkServer setServerPriority setTableServers enqueue getQueue processQueue retryOperation confirmOperation removeOperation getQueueStatus sync syncServer syncTable push pull applyRemote startSync stopSync getSyncStatus request sendOperation sendBatch receiveUpdates checkConnection abortRequest backup restore checkIntegrity optimize getStorageInfo createMigration registerMigration runMigration migrate rollbackMigration rollback listMigrations getMigration getMigrationStatus getMigrationHistory getPendingMigrations validateMigration validateMigrations getSchemaVersion compareSchema previewMigration exportMigrations importMigrations renameTable addColumn removeColumn renameColumn alterColumn createIndex dropIndex listIndexes addConstraint removeConstraint getSchema'.split(' ');
 function open(){if(worker)return;worker=new Worker(new URL(scriptUrl));worker.onmessage=({data:m})=>{if(m.abort){requests.get(m.abort)?.abort();return;}if(m.network){const o=m.options;const xhr=$.ajax({url:o.url,method:o.method,data:o.method==='GET'?o.data:JSON.stringify(o.data),contentType:'application/json',dataType:'json',timeout:o.timeout});requests.set(o.requestId,xhr);xhr.done(value=>worker.postMessage({networkResult:m.network,value})).fail((_,status,error)=>worker.postMessage({networkResult:m.network,error:String(error||status)})).always(()=>requests.delete(o.requestId));return;}const p=pending.get(m.id);if(p){pending.delete(m.id);m.error?p.reject(Error(m.error)):p.resolve(m.value);}};worker.onerror=e=>{for(const p of pending.values())p.reject(Error(e.message||'Falha no worker SQLite'));pending.clear();worker.terminate();worker=null;};}
 $.sqlite=Object.freeze(Object.fromEntries(methods.map(method=>[method,(...args)=>new Promise((resolve,reject)=>{try{open();const id=++seq;pending.set(id,{resolve,reject});worker.postMessage({id,method,args});}catch(e){reject(e);}})])));
 })(window.jQuery);
