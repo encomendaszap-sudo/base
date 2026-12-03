@@ -26,6 +26,8 @@ jobs:
       - name: Conferir versão
         run: node scripts/versionar.js --check
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Preparar arquivos públicos
         run: |
           mkdir -p _site/componentes _site/paginas
