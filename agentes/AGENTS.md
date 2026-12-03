@@ -8,6 +8,7 @@ Leia ../AGENTS.md. Estas funções são responsabilidades documentadas, não pro
 | Auditor | auditoria.md | Evidências e decisão |
 | Documentador | documentacao.md | Histórico e continuidade |
 | Banco de dados | banco-de-dados.md | Especialidade MySQL sob demanda |
+| Contratos de dados | contratos-de-dados.md | Contratos de informações, compatibilidade e validação |
 ## Protocolo de passagem
 Toda passagem deve conter: fase atual/alvo, autorização e escopo, branch/commit/versão, ID de etapa/tarefa, objetivo, critérios de aceite, arquivos afetados, decisões, evidências, bloqueios, achados e próximo responsável. Use referências verificáveis; não transmitir segredos. Se um campo não se aplicar, justificar.
 ## Fluxo e retornos
