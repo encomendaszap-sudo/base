@@ -30,11 +30,12 @@ jobs:
           enablement: true
       - name: Preparar arquivos públicos
         run: |
-          mkdir -p _site/componentes _site/paginas
+          mkdir -p _site/componentes _site/paginas _site/servicos
           cp index.html theme.css theme.js configuracoes.js manifest.webmanifest icone.svg _site/
           cp componentes/*.jsx componentes/rotas.js _site/componentes/
           cp paginas/*.jsx _site/paginas/
-          APP_ENV=development node ambiente.js > _site/ambiente-publico.js
+          cp -R servicos/. _site/servicos/
+          node ambiente.js > _site/ambiente-publico.js
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
