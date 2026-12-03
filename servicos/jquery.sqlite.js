@@ -25,7 +25,7 @@ Antes de concluir, conferir código e documentação, executar testes disponíve
 
 # Serviço SQLite — extensão jQuery
 
-Versão própria do módulo: **1.1.0** (independente da versão geral). Ambiente: desenvolvimento. Estado: implementação inicial, não validada em navegador. Não utilizar dados privados reais.
+Versão própria do módulo: **1.1.0** (independente da versão geral). Ambiente: desenvolvimento. Estado: primeira bateria funcional Chromium aprovada; cobertura parcial. Não utilizar dados privados reais.
 
 ## Manutenção obrigatória
 
@@ -113,7 +113,7 @@ await $.sqlite.read("pedidos",{id});
 await $.sqlite.checkIntegrity();
 ```
 
-Recarregue a página, inicialize o mesmo banco e consulte novamente. Este roteiro ainda não foi executado. Sem vínculo a servidor, os registros são exclusivamente locais.
+Recarregue a página, inicialize o mesmo banco e consulte novamente. Roteiro ilustrativo; cenários equivalentes foram aprovados na CI. Sem vínculo a servidor, os registros são exclusivamente locais.
 
 ## Fila e comunicação
 
@@ -129,26 +129,145 @@ O servidor futuro deverá validar permissões, contratos e dependências, execut
 
 ## Pontos para revisão do código
 
-- Validar carregamento real do pacote SQLite WASM e abertura OPFS, persistência após recarga e concorrência entre abas.
+- Ampliar testes de SQLite WASM/OPFS; concorrência entre abas pendente.
 - Verificar transações, rollback, IDs, validação de tipos e alterações parciais.
-- Dependências são armazenadas, mas ainda não há execução garantida por ordem de dependências entre servidores nem envio transacional de grupos.
+- Testar dependências entre servidores; envio transacional de grupos pendente.
 - Evitar sincronizações concorrentes por servidor, duplicação de operações remotas e bloqueio de outros destinos quando um falha.
-- Resolver conflito de campos iguais e conciliação de alterações remotas com pendências locais; o código atual bloqueia aplicação remota do registro pendente.
-- Definir carga inicial de registros ao vincular servidor, consultas remotas e datas automáticas de controle (ainda não implementadas nos registros).
+- Testar conciliação de campos distintos e implementar resolução de conflitos bloqueados.
+- Definir carga inicial de registros ao vincular servidor, consultas remotas enfileiradas; datas automáticas já implementadas.
 - Revisar segurança do transporte, configuração de servidores, confirmação de gravação e validação de contratos.
 - Implementar restauração segura de backup; validar exportação e integridade.
 - Testar disponibilidade offline da aplicação completa: scripts CDN e ausência de service worker impedem garantir recarga offline.
 - Executar testes de regressão e versionamento. O Worker reutiliza a URL do próprio script, incluindo seu parâmetro de cache.
 
-Nenhum teste de navegador ou integração MySQL foi executado. Não há autorização real nem publicação de produção. A documentação descreve o estado inicial e não constitui aceite técnico.
+Primeira bateria de navegador aprovada; integração MySQL não executada. Não há autorização real nem publicação de produção. A documentação descreve o estado inicial e não constitui aceite técnico.
 
 ## Correções 1.0.2
 
-Datas automáticas e migração aditiva de tabelas existentes; bloqueio por servidor; confirmação restrita ao retorno do transporte; deduplicação de recebimento e eco; dependências explícitas aguardam todas as confirmações; campos distintos são conciliados, conflitos estruturais ou de mesmo campo bloqueiam o cursor sem descartar dados. Ainda não há resolução manual de conflitos, restauração, fila READ automática, carga inicial, atomicidade remota de grupos ou teste de navegador. Datas migradas são estimadas no momento da migração, não datas históricas recuperadas.
+Datas automáticas e migração aditiva de tabelas existentes; bloqueio por servidor; confirmação restrita ao retorno do transporte; deduplicação de recebimento e eco; dependências explícitas aguardam todas as confirmações; campos distintos são conciliados, conflitos estruturais ou de mesmo campo bloqueiam o cursor sem descartar dados. Ainda não há resolução manual de conflitos, restauração, fila READ automática, carga inicial, atomicidade remota de grupos ou cobertura completa de navegador. Datas migradas são estimadas no momento da migração, não datas históricas recuperadas.
 
 ## Migrações 1.1.0
 API adicional (29): createMigration registerMigration runMigration migrate rollbackMigration rollback listMigrations getMigration getMigrationStatus getMigrationHistory getPendingMigrations validateMigration validateMigrations getSchemaVersion compareSchema previewMigration exportMigrations importMigrations renameTable addColumn removeColumn renameColumn alterColumn createIndex dropIndex listIndexes addConstraint removeConstraint getSchema.
-Definição JSON {id,name,dependencies,up,down}; ações declarativas, sem SQL arbitrário. Registro imutável, ordenação topológica, histórico persistente, transação por migração e verificação de integridade. migrate/rollback podem concluir parcialmente o conjunto, nunca uma migração individual. getSchemaVersion retorna IDs aplicados. previewMigration retorna plano, não executa simulação SQL. compareSchema compara representação exata. Alterações estruturais em tabelas vinculadas ou com fila são bloqueadas; migração remota não implementada. Confirmação confirmDestructive:true necessária para remoções em migrações. alterColumn/addConstraint/removeConstraint rejeitam explicitamente até existir reconstrução segura de tabela. Testes reais de SQLite/OPFS pendentes.
+Definição JSON {id,name,dependencies,up,down}; ações declarativas, sem SQL arbitrário. Registro imutável, ordenação topológica, histórico persistente, transação por migração e verificação de integridade. migrate/rollback podem concluir parcialmente o conjunto, nunca uma migração individual. getSchemaVersion retorna IDs aplicados. previewMigration retorna plano, não executa simulação SQL. compareSchema compara representação exata. Alterações estruturais em tabelas vinculadas ou com fila são bloqueadas; migração remota não implementada. Confirmação confirmDestructive:true necessária para remoções em migrações. alterColumn/addConstraint/removeConstraint rejeitam explicitamente até existir reconstrução segura de tabela. Primeira bateria SQLite/OPFS aprovada.
+## Catálogo operacional completo (78 funções)
+
+Todas as chamadas públicas retornam Promise; use await e trate rejeições. Inicialize um único banco por Worker antes de acessar dados. Os exemplos são fictícios. A estrutura deve evoluir por migrações declarativas, não por DDL espalhado pelas páginas.
+
+### Banco e CRUD (13)
+- init(database='dotas', options={}) — abre OPFS; autoSync e interval opcionais; retorna true na fachada.
+- createTable(table,schema,options={}) — cria tabela com ID e datas automáticas; opções ainda ignoradas.
+- updateTable(table,changes) — adiciona colunas básicas; bloqueia tabela vinculada/pendente.
+- dropTable(table) — remove tabela e dados; uso direto destrutivo, preferir migração confirmada.
+- listTables() — nomes de tabelas de negócio.
+- describeTable(table) — metadados de colunas SQLite.
+- create(table,data) — insere e retorna ID permanente.
+- read(table,filters={},options={}) — array de registros; igualdade/null, orderBy, order ASC/DESC, limit.
+- update(table,id,changes) — altera campos informados; não cria registro ausente.
+- delete(table,id) — exclusão física por ID.
+- count(table,filters) — quantidade de registros.
+- exists(table,filters) — booleano de existência.
+- transaction(operations) — conjunto local atômico; itens {operation,table,id,data}; não garante lote remoto atômico.
+
+### Servidores (9)
+- addServer(id,url,options={}) — cadastra destino HTTPS ou HTTP localhost; priority e enabled.
+- updateServer(id,changes) — modifica configuração.
+- removeServer(id) — remove destino sem fila pendente.
+- listServers() — configurações ordenadas por prioridade.
+- enableServer(id) — habilita destino.
+- disableServer(id) — desabilita sem apagar fila.
+- checkServer(id) — consulta health remoto.
+- setServerPriority(id,priority) — altera prioridade.
+- setTableServers(table,serverIds) — substitui vínculos da tabela; não realiza carga inicial.
+
+### Fila (7)
+- enqueue(operation,table,id,data,dependencies) — enfileira explicitamente; não repetir para CRUD já enfileirado.
+- getQueue(filters={}) — operações por destino, com estado/erro; filtros por igualdade.
+- processQueue(serverId) — sincroniza destino.
+- retryOperation(operationId,serverId) — volta ao estado pendente.
+- confirmOperation(operationId,serverId,response) — confirmação interna vinculada ao transporte; não forjar confirmação.
+- removeOperation(operationId) — rejeita remoção de pendência não confirmada.
+- getQueueStatus(serverId) — {pending,failed}.
+
+### Sincronização (9)
+- sync() — percorre destinos habilitados e retorna resultados individuais.
+- syncServer(serverId) — envia fila e recebe atualizações de tabelas vinculadas.
+- syncTable(table,serverId) — envia e recebe para uma tabela.
+- push(serverId,options={}) — envia fila; options.table limita tabela.
+- pull(serverId,table,filters={}) — recebe atualizações por cursor; filtros ainda ignorados.
+- applyRemote(serverId,operations) — aplica lote remoto localmente sem gerar eco; não usar como CRUD de interface.
+- startSync(interval=5000) — inicia sincronização periódica, mínimo 1000 ms.
+- stopSync() — interrompe temporizador.
+- getSyncStatus(serverId) — contadores e indicador automatic.
+
+### Transporte (6)
+- request(serverId,method,endpoint,data,options={}) — AJAX no mesmo origin do destino; timeout e requestId opcionais.
+- sendOperation(serverId,operation) — POST operations.
+- sendBatch(serverId,operations) — POST operations/batch.
+- receiveUpdates(serverId,table,cursor) — GET updates.
+- checkConnection(serverId) — GET health.
+- abortRequest(requestId) — solicita cancelamento AJAX.
+
+### Manutenção (5)
+- backup(options) — exporta Blob SQLite; opções ignoradas.
+- restore(file,options={}) — indisponível; rejeita mesmo com confirm:true.
+- checkIntegrity() — resultado PRAGMA integrity_check.
+- optimize() — PRAGMA optimize.
+- getStorageInfo() — estimativa de armazenamento da origem.
+
+### Migrações (18)
+- createMigration(definition) — valida e normaliza definição JSON.
+- registerMigration(definition) — registra definição imutável, retorna ID.
+- runMigration(id,options) — aplica uma migração pendente.
+- migrate(options) — aplica pendentes em ordem de dependências; retorna IDs.
+- rollbackMigration(id,options) — reverte uma migração aplicada, se não houver dependente aplicado.
+- rollback(count=1,options) — reverte até count migrações em ordem inversa.
+- listMigrations() — definições e indicador applied.
+- getMigration(id) — definição ou null.
+- getMigrationStatus() — {applied,pending}.
+- getMigrationHistory() — histórico de execução.
+- getPendingMigrations() — pendentes ordenadas.
+- validateMigration(definition) — valida formato; não simula SQL.
+- validateMigrations() — verifica grafo de dependências.
+- getSchemaVersion() — IDs aplicados; não é versão SemVer.
+- compareSchema(expected) — {equal,actual,expected}; igualdade da representação JSON.
+- previewMigration(id) — plano up/down; não executa SQL.
+- exportMigrations() — exporta definições, não registros nem histórico.
+- importMigrations(items) — importa definições em transação e valida dependências.
+
+### Estrutura (11)
+- renameTable(table,name) — renomeia tabela.
+- addColumn(table,column,type) — adiciona coluna.
+- removeColumn(table,column,options={}) — remove coluna com confirmDestructive:true.
+- renameColumn(table,column,name) — renomeia coluna.
+- alterColumn(table,column,type) — indisponível, rejeita.
+- createIndex(table,name,columns,options={}) — cria índice; unique opcional.
+- dropIndex(table,name) — remove índice criado explicitamente.
+- listIndexes(table) — metadados dos índices.
+- addConstraint(table,constraint) — indisponível, rejeita.
+- removeConstraint(table,name) — indisponível, rejeita.
+- getSchema() — tabelas, colunas, índices e SQL de criação.
+
+## Integração padrão no front-end
+
+Exemplo de inicialização central, a ser chamado antes de montar módulos dependentes:
+```js
+await $.sqlite.init("dotas_base");
+await $.sqlite.registerMigration({
+  id:"001_clientes", name:"Clientes", dependencies:[],
+  up:[{action:"createTable",table:"clientes",schema:{nome:"TEXT",telefone:"TEXT"}}],
+  down:[{action:"dropTable",table:"clientes"}]
+});
+await $.sqlite.migrate();
+const id = await $.sqlite.create("clientes",{nome:"Exemplo"});
+await $.sqlite.update("clientes",id,{telefone:"000"});
+const clientes = await $.sqlite.read("clientes",{}, {orderBy:"nome"});
+```
+Não inicializar em cada render React. Compartilhar uma Promise de inicialização por aplicação; mostrar carregamento/erro até concluir. Registrar todas as definições antes de migrate; não alterar definições registradas, criar nova migração dependente. Não usar localStorage para registros de negócio. Sem servidor vinculado, CRUD permanece local. Vincular servidores apenas quando contratos remotos estiverem definidos; não iniciar sincronização automática por padrão nesta fase. Nunca tratar dados locais como autorização real.
+
+## Evidência de testes — 03/12/2026
+GitHub Actions: https://github.com/encomendaszap-sudo/base/actions/runs/47174675592
+Commit testado: a8220eaf3e73b508ad31ee80ac48dc2d6ce59e75. Ubuntu 24.04, Node 22, Playwright 1.51.1, Chromium. Seis testes de ambiente e oito grupos SQLite aprovados, zero falhas: 78 funções presentes e init OPFS, migração/idempotência, CRUD, dependência/preservação, rollback transacional, persistência após recarga, rollback/integridade, fila/proteção estrutural. Não equivale a 78 funções testadas individualmente. Testes de rede, conflitos remotos, concorrência entre abas, restauração, reconstrução de tabelas e recarga offline ainda pendentes. Publicação Pages aprovada em execução 47174675638, mas inclusão dos scripts no pacote publicado ainda não verificada/corrigida.
+
 ## Histórico do módulo
 - 1.1.0 — motor declarativo de migrações e API estrutural; validação estática, reconstrução e simulação real pendentes.
 
