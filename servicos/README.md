@@ -1,6 +1,10 @@
 # Serviço SQLite — extensão jQuery
 
-Versão técnica: 0.0.1. Ambiente: desenvolvimento. Estado: implementação inicial, não validada em navegador. Não utilizar dados privados reais.
+Versão própria do módulo: **0.0.1** (independente da versão geral). Ambiente: desenvolvimento. Estado: implementação inicial, não validada em navegador. Não utilizar dados privados reais.
+
+## Manutenção obrigatória
+
+As regras de trabalho para IAs estão em [AGENTS.md](AGENTS.md). Ler antes de editar. Cada mudança funcional exige atualização da versão própria, cabeçalhos, cache e documentação local no mesmo trabalho. O catálogo abaixo é o contrato público; limitações não devem ser ocultadas.
 
 ## Arquitetura
 
@@ -112,3 +116,7 @@ O servidor futuro deverá validar permissões, contratos e dependências, execut
 - Executar testes de regressão e versionamento. O cache do Worker está fixado em 0.0.1 e precisa acompanhar futuras versões.
 
 Nenhum teste de navegador ou integração MySQL foi executado. Não há autorização real nem publicação de produção. A documentação descreve o estado inicial e não constitui aceite técnico.
+
+## Histórico do módulo
+
+- 0.0.1 — implementação inicial das 49 assinaturas, Worker, fila e AJAX; validação prática pendente. Regras locais de manutenção e versionamento estabelecidas.
