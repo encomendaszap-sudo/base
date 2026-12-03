@@ -413,3 +413,7 @@ O [registro anterior](EVOLUCAO.md) foi preservado como histórico da origem; sua
 [Repositório](https://github.com/encomendaszap-sudo/base) · [Código](https://github.com/encomendaszap-sudo/base/tree/main) · [Instruções](AGENTS.md)
 
 </div>
+
+## Dotas Core
+
+[Dotas Core](servicos/dotas.js) é a biblioteca universal de serviços extensíveis (versão 1.0.0), compartilhável entre navegador e Node.js. O identificador público permanece `dotas`. O arquivo reúne código, documentação e instruções do agente. A integração com SQLite e AJAX ainda não foi realizada; o sistema Base mantém sua implementação atual.
