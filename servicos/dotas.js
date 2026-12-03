@@ -1,9 +1,9 @@
 /**
- * DOTAS CORE — Núcleo universal | 1.0.0
+ * DOTAS CORE — Núcleo universal | 1.2.0
  * 01. FINALIDADE: registro e acesso direto a serviços independentes.
  * 02. AGENTE: leia este cabeçalho e a documentação da extensão antes de editar.
  * Preserve assinaturas públicas; mantenha código, documentação e testes juntos.
- * Não introduza Observer, dependências externas ou arquivos auxiliares sem autorização.
+ * Não introduza Observer ou dependências externas sem autorização; use extensions/ para serviços.
  * Cada extensão deve documentar finalidade, versão, ambientes, dependências,
  * assinaturas, parâmetros, retornos, erros, exemplos, limitações e testes.
  * Registre dependências antes dos consumidores; evite dependências circulares.
@@ -15,7 +15,7 @@
  * compatibilidade e preservação de contratos. Leia o AGENTS.md raiz e este arquivo.
  * Antes de criar: identifique a necessidade, procure funções existentes e reutilize.
  * Não duplique serviços nem crie abstrações sem necessidade comprovada.
- * Mantenha toda a biblioteca neste arquivo; separe por seções, não por novos arquivos.
+ * Mantenha o núcleo neste arquivo; extensões independentes em extensions/<nome>.js.
  * Registre cada módulo uma única vez com dotas.extend("nome", service).
  * Nome do módulo: minúsculo, ASCII, sem hífen; métodos: camelCase, verbos claros.
  * Acesso público: dotas.nome.metodo(...); chamadas diretas, sem Observer ou eventos ocultos.
@@ -32,7 +32,8 @@
  * Não inclua credenciais, dados privados ou autorização confiada ao navegador.
  * Validação e autorização de operações protegidas pertencem ao servidor.
  * Preserve contratos existentes; mudanças incompatíveis exigem autorização.
- * Cada extensão deve conter, imediatamente antes do registro, o seguinte cabeçalho:
+ * Estrutura obrigatória das extensões, nesta ordem: 01 documentação e agente; 02 configurações e constantes; 03 funções privadas universais; 04 recursos exclusivos do front-end; 05 recursos exclusivos do back-end; 06 funções públicas; 07 registro e exportação. Identifique seções sem implementação por comentário; não crie código vazio nem duplique lógica universal. Proteja APIs específicas por detecção de ambiente.
+ * Cada extensão deve conter, no início do arquivo, o seguinte cabeçalho:
  *   SERVIÇO: dotas.<nome> | VERSÃO: x.y.z
  *   FINALIDADE / RESPONSABILIDADES / AMBIENTES / DEPENDÊNCIAS
  *   AGENTE: regras específicas, invariantes e pontos que não devem ser alterados
@@ -56,8 +57,8 @@
  * 04. USO: dotas.extend("math", {sum:(a,b)=>a+b}); dotas.math.sum(1,2).
  * Browser: script clássico; Node: require("./dotas.js") (CommonJS).
  * 05. LIMITES: registro em memória por contexto; sem sincronização entre contextos.
- * SQLite e AJAX ainda não migrados. Não substitui a biblioteca existente nesta etapa.
- * 06. HISTÓRICO: 1.0.0 — núcleo inicial, sem extensões de negócio.
+ * AJAX e Migration disponíveis em extensions/; SQLite ainda não migrado. Não substitui a biblioteca existente nesta etapa.
+ * 06. HISTÓRICO: 1.0.0 — núcleo inicial; 1.1.0 — suporte organizacional a extensões externas; 1.2.0 — inclusão do Migration.
  */
 (function (root) {
     "use strict";
@@ -86,14 +87,14 @@
     }
 
     Object.defineProperties(dotas, {
-        version: {value: "1.0.0", enumerable: true},
+        version: {value: "1.2.0", enumerable: true},
         environment: {value: environment, enumerable: true},
         extend: {value: extend, enumerable: true},
         has: {value: name => services.has(name), enumerable: true},
         list: {value: () => Array.from(services.keys()), enumerable: true}
     });
 
-    // 02 — Serviços universais (futuras extensões)
+    // 02 — Serviços universais (registro pelas extensões externas)
 
     // 03 — Front-end (futuras extensões)
     if (environment === "browser") {
