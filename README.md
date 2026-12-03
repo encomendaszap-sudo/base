@@ -1,49 +1,335 @@
+<div align="center">
+
+<img src="./icone.svg" width="88" alt="Dotas Base">
+
 # Dotas Sistema Base
 
-Plataforma modular de interface reutilizável. Versão definida em `configuracoes.js`.
+**Uma base modular, reutilizável e independente de segmento comercial.**
 
-## Arquitetura
-- React 19 e Babel Standalone, sem etapa de build.
-- `configuracoes.js`: identidade, versão, tema inicial, perfis e modo demonstrativo.
-- `componentes/`: 11 componentes JSX e um registro de rotas.
-- `paginas/`: telas independentes.
-- `theme.css` e `theme.js`: tokens visuais e preferências.
-- `manifest.webmanifest`: metadados PWA; instalação e offline não garantidos.
-- `server.js`: servidor estático local e GET /api/health.
+![Versão inicial](https://img.shields.io/badge/vers%C3%A3o-0.0.0-142D50)
+![React](https://img.shields.io/badge/React-19.2.0-61DAFB?logo=react&logoColor=black)
+![Babel](https://img.shields.io/badge/Babel-7.28.5-F9DC3E?logo=babel&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-servidor-339933?logo=nodedotjs&logoColor=white)
+![Ambiente](https://img.shields.io/badge/ambiente-desenvolvimento-orange)
 
-## Rotas
-| Rota hash | Página |
+[Visão geral](#visão-geral) · [Execução](#execução-local) · [Arquitetura](#arquitetura) · [Auditoria](#auditoria-inicial) · [Agentes](#agentes-e-governança)
+
+</div>
+
+> [!IMPORTANT]
+> Este README representa o marco inicial **0.0.0** do repositório independente. O sistema é demonstrativo, não possui autenticação real e não deve receber dados privados. A documentação permanecerá congelada durante as próximas implementações até autorização expressa de consolidação.
+
+## Visão geral
+
+O Dotas Sistema Base reúne os elementos comuns de uma aplicação web: entrada pública, navegação, perfis demonstrativos, administração, componentes reutilizáveis, janelas, temas e configuração central. A finalidade é permitir que novos projetos partam de uma interface organizada, sem carregar regras comerciais de outros sistemas.
+
+A arquitetura atual utiliza React no navegador com Babel Standalone, sem instalação de dependências npm ou build obrigatório. Um servidor HTTP nativo do Node.js permite execução local.
+
+| Indicador | Marco inicial |
+|---|---:|
+| Versão geral e das páginas | 0.0.0 |
+| Páginas | 10 |
+| Páginas públicas | 3 |
+| Perfis demonstrativos | 4 |
+| Componentes JSX | 11 |
+| Registro de rotas | 1 |
+| Arquivos versionados | 46 |
+| Casos de teste existentes | 6 (não executados nesta auditoria) |
+
+## Recursos e limites
+
+| Recurso | Situação no código |
 |---|---|
-| #desenvolvimento (alias #publico/home) | home.jsx |
-| #publico/landing | landing.jsx |
-| #publico/login | login.jsx |
-| #publico/cadastro | cadastro.jsx |
-| #acesso | acesso.jsx |
-| #perfil/usuario | usuario.jsx |
-| #perfil/operacao | operacao.jsx |
-| #perfil/gestao | gestao.jsx |
-| #perfil/administracao | administracao.jsx |
-| #perfil/administracao/configuracoes | configuracoes.jsx |
-
-O registro único de hashes está em `componentes/rotas.js`; o renderizador está em `componentes/paginas.jsx`. URLs vazias ou inválidas são normalizadas para a entrada do ambiente. Rotas demonstrativas privadas são bloqueadas na interface em produção, sem substituir autorização real. Novas páginas devem ser registradas no carregamento HTML e no registro BasePageComponents; novos perfis são definidos em configuracoes.js. Janelas são geridas em componentes/janelas.jsx.
-
-## Ambiente
-`.env` contém exclusivamente APP_ENV=development (configuração pública, nunca inserir segredos nesse arquivo versionado). APP_ENV do processo tem precedência. `ambiente.js` gera somente a fase pública; GitHub Pages gera ambiente-publico.js durante publicação e server.js serve a configuração localmente. Em production, entrada landing page, seguida de login demonstrativo. Rotas privadas e ferramentas de desenvolvimento ficam ocultas. Em development, a prévia de produção é isolada por sessão e oferece saída global. Não há autenticação real; não usar dados privados.
-
-## Desenvolvimento
-O botão flutuante global em `componentes/desenvolvimento.jsx` permite arrastar, navegar pelas páginas públicas e perfis demonstrativos privados, recarregar e restaurar posição. A fase atual é `development`; a Home apresenta versão, arquitetura, contagens e estado da autenticação. Login e cadastro são páginas reservadas, sem coleta de dados. O modo visual de produção está implementado; ocultar o botão não protege rotas.
-
-## Autenticação
-A seleção de perfis é demonstrativa, sem credenciais, sessão autenticada ou autorização real. Não usar como controle de acesso a dados privados.
+| Painel e menu de desenvolvimento | Implementados |
+| Navegação por hash e seleção de perfis | Implementadas |
+| Landing page | Implementada |
+| Login e cadastro | Telas reservadas, sem autenticação ou coleta de dados |
+| Usuário, Operação e Gestão | Estruturas iniciais sem ferramentas comerciais |
+| Administração | Consulta de perfis e acesso às configurações |
+| Aparência | Claro, escuro e automático; preferência local |
+| Janelas | Dialog nativo, fechamento, foco e gesto de arrastar |
+| Carregamento | Skeleton e aviso de falha inicial após 15 segundos |
+| PWA | Manifesto e ícone; instalação não validada, sem service worker |
+| Banco de dados e API de negócio | Não implementados |
+| Publicação independente | Pendente |
 
 ## Execução local
-`node server.js` e abra http://127.0.0.1:3000. React, Babel e fontes dependem de acesso à internet.
+
+### Requisitos
+
+- Git e acesso autorizado ao repositório privado.
+- Node.js moderno (22 LTS recomendado para este projeto; compatibilidade não testada nesta revisão).
+- Navegador moderno com JavaScript e acesso à internet para React, Babel e fontes externas.
+
+```bash
+git clone https://github.com/encomendaszap-sudo/base.git
+cd base
+node server.js
+```
+
+Abra [http://127.0.0.1:3000](http://127.0.0.1:3000).
+
+Não é necessário executar npm install. Não há package.json no marco inicial.
+
+<details>
+<summary><strong>Configuração do servidor e health check</strong></summary>
+
+| Variável | Valor padrão | Finalidade |
+|---|---|---|
+| APP_ENV | development no .env versionado; production na ausência de configuração | Fase visual |
+| HOST | 127.0.0.1 | Interface de escuta |
+| PORT | 3000 | Porta HTTP |
+
+A variável APP_ENV do processo tem precedência sobre o arquivo .env. Valores aceitos: development e production.
+
+```bash
+curl http://127.0.0.1:3000/api/health
+# Resposta prevista pelo código: {"status":"ok"}
+```
+
+O servidor aceita GET e HEAD e serve somente os caminhos permitidos. O endpoint de saúde não verifica serviços externos. O arquivo ambiente-publico.js é gerado dinamicamente; não é um arquivo fonte ausente.
+
+</details>
+
+## Arquitetura
+
+```mermaid
+flowchart TD
+    A["Navegador / index.html"] --> B["React 19 + Babel"]
+    A --> C["Configuração pública do ambiente"]
+    C --> D["configuracoes.js"]
+    D --> E["Registro de rotas"]
+    E --> F["Renderizador React"]
+    B --> F
+    F --> G["Páginas independentes"]
+    G --> H["Componentes compartilhados"]
+    H --> I["Tema e janelas"]
+    J["Servidor HTTP Node.js"] --> A
+    J --> C
+```
+
+### Organização do repositório
+
+```text
+base/
+├── agentes/                 # Manuais de responsabilidades
+├── componentes/             # 11 JSX + registro de rotas
+├── paginas/                 # 10 páginas JSX independentes
+├── scripts/
+│   └── versionar.js
+├── testes/
+│   └── ambientes.test.js
+├── .env                     # Somente fase pública
+├── .env.example
+├── .gitignore
+├── AGENTS.md
+├── EVOLUCAO.md               # Registro histórico anterior
+├── README.md
+├── ambiente.js
+├── configuracoes.js
+├── icone.svg
+├── index.html
+├── manifest.webmanifest
+├── server.js
+├── theme.css
+└── theme.js
+```
+
+| Arquivo | Responsabilidade |
+|---|---|
+| [index.html](index.html) | Entrada, import map, carregamento de scripts, skeleton e aviso de falha inicial |
+| [configuracoes.js](configuracoes.js) | Identidade, versão, perfis, páginas públicas e modo de visualização |
+| [ambiente.js](ambiente.js) | Leitura e validação da fase; geração da configuração pública |
+| [server.js](server.js) | Servidor HTTP estático com lista de caminhos permitidos |
+| [theme.css](theme.css) | Tokens de cores, estilos, responsividade e componentes visuais |
+| [theme.js](theme.js) | Preferência de tema e integração com o sistema operacional |
+| [manifest.webmanifest](manifest.webmanifest) | Metadados de aplicação web |
+
+<details>
+<summary><strong>Catálogo de componentes</strong></summary>
+
+| Arquivo | Função |
+|---|---|
+| botoes.jsx | Botões reutilizáveis |
+| cabecalhos.jsx | Intro e ProfileLayout |
+| cards.jsx | Cards e grades de navegação |
+| carregamento.jsx | Skeleton React |
+| desenvolvimento.jsx | Menu flutuante, navegação e prévia |
+| icones.jsx | Biblioteca de ícones |
+| janelas.jsx | Renderização e interação de janelas |
+| listas.jsx | Itens de janela |
+| menus.jsx | Barra de navegação |
+| paginas.jsx | Renderizador e ciclo de navegação |
+| tema.jsx | Opções de aparência |
+| rotas.js | Registro de rotas, aliases e versões |
+
+</details>
+
+### Navegação
+
+O registro central fica em [componentes/rotas.js](componentes/rotas.js). As páginas registram seus componentes em window.BasePageComponents e notificam o renderizador por base-pages-ready. A navegação utiliza hashes, sem roteador externo.
+
+| Rota | Arquivo | Grupo |
+|---|---|---|
+| #desenvolvimento | home.jsx | Desenvolvimento |
+| #publico/landing | landing.jsx | Público |
+| #publico/login | login.jsx | Público |
+| #publico/cadastro | cadastro.jsx | Público |
+| #acesso | acesso.jsx | Demonstrativo privado |
+| #perfil/usuario | usuario.jsx | Demonstrativo privado |
+| #perfil/operacao | operacao.jsx | Demonstrativo privado |
+| #perfil/gestao | gestao.jsx | Demonstrativo privado |
+| #perfil/administracao | administracao.jsx | Demonstrativo privado |
+| #perfil/administracao/configuracoes | configuracoes.jsx | Demonstrativo privado |
+
+Hashes desconhecidos retornam à entrada do ambiente. O alias legado #publico/home aponta para o painel de desenvolvimento, não para uma página pública.
+
+## Ambientes
+
+```mermaid
+flowchart LR
+    D["Desenvolvimento"] --> M["Menu flutuante"]
+    M --> P["Perfis e páginas"]
+    M --> V["Prévia de produção"]
+    V --> L["Landing"]
+    L --> I["Login demonstrativo"]
+    V --> S["Sair da prévia"]
+    S --> D
+    R["Produção real"] --> L
+```
+
+| Comportamento | Desenvolvimento | Prévia | Produção real |
+|---|:---:|:---:|:---:|
+| Painel e menu de desenvolvimento | Sim | Não | Não |
+| Rotas privadas demonstrativas | Sim | Não | Não |
+| Entrada pública | Disponível | Sim | Sim |
+| Retorno global da prévia | Não | Sim | Não |
+| Autenticação real | Não | Não | Não |
+
+A prévia utiliza sessionStorage e não altera a fase real do servidor. O tema e a posição do menu utilizam localStorage. A fase atual é development.
+
+> [!WARNING]
+> Bloqueio de rotas no cliente não constitui autorização. A produção real, quando autorizada, exigirá identidade, sessão e permissões verificadas no servidor. Não colocar credenciais no .env versionado nem em scripts públicos.
+
+## Identidade visual
+
+| Token | Cor |
+|---|---|
+| Navy | `#142D50` |
+| Primary | `#2454B8` |
+| Highlight | `#B52C39` |
+| Fundo claro | `#F3F5F8` |
+| Superfície | `#FFFFFF` |
+| Texto | `#263345` |
+
+A fonte principal é Inter, com fallback de sistema. Os estilos utilizam variáveis CSS; o tema escuro redefine os tokens de interface. As preferências podem ser ajustadas em Administração → Configurações → Aparência.
 
 ## Versionamento
-`node scripts/versionar.js --check` verifica coerência. `node scripts/versionar.js --all` incrementa todas as páginas quando uma alteração compartilhada afeta toda a interface; para impacto localizado, informe as chaves das páginas. A seleção de impacto ainda depende do responsável.
+
+A versão inicial é 0.0.0. A fonte central é configuracoes.js, com versões individuais em componentes/rotas.js e parâmetros de cache em index.html.
+
+```bash
+# Conferir coerência sem alterar arquivos
+node scripts/versionar.js --check
+
+# Incrementar patch e atualizar todas as páginas
+node scripts/versionar.js --all
+
+# Incrementar patch e atualizar apenas páginas selecionadas
+node scripts/versionar.js usuario operacao
+```
+
+A identificação de páginas afetadas ainda é manual. Alterações exclusivamente documentais não incrementam a versão do aplicativo. Não confundir versão técnica com release formal.
+
+## Agentes e governança
+
+| Responsabilidade | Instruções | Entrega |
+|---|---|---|
+| Planejamento | [planejamento](agentes/planejamento.md) | Objetivos, riscos e critérios |
+| Organização | [organização](agentes/organizacao.md) | Tarefas e dependências |
+| Desenvolvimento | [desenvolvimento](agentes/desenvolvimento.md) | Implementação |
+| Auditoria | [auditoria](agentes/auditoria.md) | Achados e evidências |
+| Documentação | [documentação](agentes/documentacao.md) | Consolidação final autorizada |
+
+```mermaid
+flowchart TD
+    P[Planejar] --> O[Organizar]
+    O --> E[Executar]
+    E --> A[Revisar]
+    A --> Q{Correção necessária?}
+    Q -->|Sim| E
+    Q -->|Não| F[Aguardar encerramento autorizado]
+    F --> D[Documentação consolidada]
+```
+
+Os agentes são instruções para pessoas e IAs, não processos autônomos instalados. Consulte [AGENTS.md](AGENTS.md) e [coordenação](agentes/AGENTS.md). Durante o desenvolvimento, decisões e evidências são comunicadas nas passagens e commits; o documentador permanece inativo. Este README é uma exceção expressamente solicitada para estabelecer a nova base.
+
+## Auditoria inicial
+
+**Escopo:** revisão estática do marco 0.0.0, branch main, commit [2c80993](https://github.com/encomendaszap-sudo/base/commit/2c809931cca42b782b35490b9e98c7120d7b43b0). Autoauditoria, não revisão independente. Não foram executados testes formais, servidor ou navegador.
+
+| Área | Evidência | Parecer |
+|---|---|---|
+| Estrutura | Árvore de 46 arquivos; páginas e componentes separados | Coerente |
+| Rotas | Registro central e 10 páginas | Coerente na leitura |
+| Ambientes | Configuração, prévia e restrição visual | Implementação identificada |
+| Versionamento | Configuração, cache e páginas em 0.0.0 | Coerente na leitura |
+| Segurança | Lista de caminhos no servidor; autenticação demo | Não apto a dados privados |
+| Interface | Tokens, janelas, foco e skeleton | Validação visual pendente |
+| Testes | Seis casos em ambientes.test.js | Não executados |
+| Publicação | Sem workflow independente no repositório | Pendente |
+
+### Achados e pontos de atenção
+
+| ID | Prioridade | Achado | Encaminhamento futuro |
+|---|---|---|---|
+| A01 | Alta para produção | Não existe autenticação ou autorização real | Implementar somente quando autorizado |
+| A02 | Média | React e Babel dependem de CDN e conexão | Avaliar estratégia de dependências e disponibilidade |
+| A03 | Média | Aviso de falha tem temporizador único na carga inicial; falhas posteriores podem não exibir recuperação | Avaliar recuperação por navegação |
+| A04 | Média | Publicação independente ainda não configurada | Definir hospedagem autorizada |
+| A05 | Média | Versionamento não identifica automaticamente consumidores afetados | Manter seleção explícita ou aprimorar futuramente |
+| A06 | Baixa | Chaves globais e eventos exigem ordem e registro coerentes | Preservar contratos ao ampliar módulos |
+| A07 | Baixa | Manifesto sem service worker | Não prometer funcionamento offline |
+
+**Resultado:** estrutura adequada como base demonstrativa; validação funcional e liberação de produção permanecem pendentes. Nenhuma correção de código foi realizada nesta auditoria documental.
+
+<details>
+<summary><strong>Verificações disponíveis para etapa futura</strong></summary>
+
+```bash
+node --check server.js
+node --check configuracoes.js
+node --check theme.js
+node scripts/versionar.js --check
+node --test testes/ambientes.test.js
+```
+
+Os testes existentes abrangem resolução de rotas em quatro combinações de ambiente, entrada/saída da prévia e rejeição de transições inválidas. Os comandos acima são referências, não resultados de execução.
+
+</details>
 
 ## Evolução
-Consulte [o plano de evolução](EVOLUCAO.md) para tarefas, critérios de aceite e pendências.
+
+- [x] Transferência da base para repositório independente.
+- [x] Reinício do versionamento em 0.0.0.
+- [x] README inicial autorizado.
+- [ ] Evolução funcional conforme prioridades do responsável.
+- [ ] Publicação independente quando autorizada.
+- [ ] Testes formais e auditoria integrada em etapa futura.
+- [ ] Consolidação documental no encerramento autorizado.
+
+O [registro anterior](EVOLUCAO.md) foi preservado como histórico da origem; suas versões antigas não representam o versionamento atual. Não há previsão de migração de framework nesta etapa.
 
 ## Hospedagem
 
+<!-- Seção reservada até definição do responsável. -->
+
+---
+
+<div align="center">
+
+**Dotas Sistema Base** · Marco inicial 0.0.0
+
+[Repositório](https://github.com/encomendaszap-sudo/base) · [Código](https://github.com/encomendaszap-sudo/base/tree/main) · [Instruções](AGENTS.md)
+
+</div>
