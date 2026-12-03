@@ -45,3 +45,6 @@ Consulte agentes/AGENTS.md e os manuais de planejamento, execução, auditoria e
 
 ## Congelamento documental durante desenvolvimento
 Política vigente: documentação congelada até autorização explícita do responsável para finalizar a versão. Não editar README.md, EVOLUCAO.md, cronogramas, históricos, relatórios persistentes ou demais documentos durante alterações intermediárias. Planejamento, progresso, decisões e evidências ficam nas mensagens de passagem e commits técnicos, sem atualizar arquivos documentais. O documentador permanece inativo; não acioná-lo a cada tarefa, auditoria, publicação ou incremento técnico de versão. Ao receber autorização explícita de encerramento, consolidar a documentação uma única vez com base no código e commit final, identificar a versão fixa aprovada e registrar limitações reais. Não criar release, tag ou mudar ambiente sem autorização. Esta política prevalece sobre instruções anteriores de atualização contínua. Alterações nas próprias regras dos agentes somente mediante pedido explícito.
+
+## Exceção autorizada — serviço SQLite
+Para alterações em servicos/, seguir servicos/AGENTS.md. A documentação local do módulo deve ser atualizada a cada mudança, com versão própria e evidências. Esta exceção não descongela README geral, cronogramas ou demais documentos.
