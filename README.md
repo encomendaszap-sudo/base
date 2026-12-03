@@ -36,6 +36,10 @@ A arquitetura atual utiliza React no navegador com Babel Standalone, sem instala
 | Arquivos versionados | 46 |
 | Casos de teste existentes | 6 (não executados nesta auditoria) |
 
+## Serviço SQLite — versão 0.0.1
+
+A extensão jQuery `$.sqlite` foi integrada ao sistema em desenvolvimento. Utiliza SQLite WASM em Worker, persistência OPFS e fila CRUD por servidor. A interface expõe 49 funções; a validação em navegador e a integração MySQL permanecem pendentes. Consulte a [documentação do serviço](servicos/README.md) para assinaturas, exemplos e limitações. Os indicadores e a auditoria inicial deste README preservam o marco histórico 0.0.0.
+
 ## Recursos e limites
 
 | Recurso | Situação no código |
@@ -50,7 +54,9 @@ A arquitetura atual utiliza React no navegador com Babel Standalone, sem instala
 | Janelas | Dialog nativo, fechamento, foco e gesto de arrastar |
 | Carregamento | Skeleton e aviso de falha inicial após 15 segundos |
 | PWA | Manifesto e ícone; instalação não validada, sem service worker |
-| Tecnologia prevista | MySQL |
+| Persistência local | SQLite WASM / OPFS — implementação inicial, não validada |
+| Comunicação | jQuery AJAX — integração remota pendente |
+| Banco central previsto | MySQL |
 | Publicação independente | Pendente |
 
 ## Execução local
