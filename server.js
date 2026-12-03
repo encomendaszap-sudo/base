@@ -3,7 +3,7 @@ const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jsx':'text/javascript','.webmanifest':'application/manifest+json','.svg':'image/svg+xml'};
-const allowed=/^(?:index\.html|theme\.(?:css|js)|configuracoes\.js|manifest\.webmanifest|icone\.svg|componentes\/rotas\.js|(?:paginas|componentes)\/[a-z]+\.jsx)$/;
+const allowed=/^(?:index\.html|theme\.(?:css|js)|configuracoes\.js|manifest\.webmanifest|icone\.svg|componentes\/rotas\.js|servicos\/(?:jquery\.sqlite|sqlite-client)\.js|(?:paginas|componentes)\/[a-z]+\.jsx)$/;
 const environment=require('./ambiente.js').script();
 const server=http.createServer((req,res)=>{
 res.setHeader('X-Content-Type-Options','nosniff');
