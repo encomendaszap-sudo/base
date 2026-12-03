@@ -53,5 +53,5 @@ Política vigente: documentação congelada até autorização explícita do res
 - Migrações imutáveis, IDs estáveis, dependências e down quando reversível. Não executar DDL avulso nas páginas nem remover dados sem autorização e backup verificável. Não converter histórico legado automaticamente.
 - CRUD local enfileira automaticamente quando há vínculo. Não duplicar enqueue, descartar pendências ou forjar confirmações. Sem servidor ativo, read retorna resultado local; com servidor ativo e resultado vazio, fallback remoto conforme contrato. Paginação e mensagens pertencem à aplicação.
 - Somente dados fictícios nesta fase. Não ativar servidores reais sem contrato autorizado; autenticação e autorização pertencem ao servidor futuro.
-- Validar testes de ambiente e SQLite em Chromium a cada integração. A versão 1.6.0 não herda automaticamente o aceite da 1.5.4. Preservar os arquivos legados sem carregá-los até validação e decisão sobre dados existentes.
+- Validar testes de ambiente e SQLite em Chromium a cada integração. A versão 1.6.0 não herda automaticamente o aceite da 1.5.4. Arquivos legados removidos por autorização expressa; não reintroduzir jQuery.
 - Documentação geral permanece congelada; esta atualização de instruções registra a substituição autorizada da camada de serviços.
