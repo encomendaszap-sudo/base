@@ -6,7 +6,9 @@
 
 **Uma base modular, reutilizável e independente de segmento comercial.**
 
-![Versão inicial](https://img.shields.io/badge/vers%C3%A3o-0.0.0-142D50)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.0.5-142D50)
+![SQLite](https://img.shields.io/badge/SQLite-1.1.0-003B57?logo=sqlite)
+[![Testes SQLite](https://github.com/encomendaszap-sudo/base/actions/workflows/sqlite-tests.yml/badge.svg)](https://github.com/encomendaszap-sudo/base/actions/workflows/sqlite-tests.yml)
 ![React](https://img.shields.io/badge/React-19.2.0-61DAFB?logo=react&logoColor=black)
 ![Babel](https://img.shields.io/badge/Babel-7.28.5-F9DC3E?logo=babel&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-servidor-339933?logo=nodedotjs&logoColor=white)
@@ -17,7 +19,7 @@
 </div>
 
 > [!IMPORTANT]
-> Este README representa o marco inicial **0.0.0** do repositório independente. O sistema é demonstrativo, não possui autenticação real e não deve receber dados privados. A documentação permanecerá congelada durante as próximas implementações até autorização expressa de consolidação.
+> Versão atual **0.0.5**. Os indicadores históricos e a auditoria inicial preservam o marco **0.0.0**. A consolidação SQLite foi autorizada em 03/12/2026. O sistema é demonstrativo, não possui autenticação real e não deve receber dados privados. A documentação permanecerá congelada durante as próximas implementações até autorização expressa de consolidação.
 
 ## Visão geral
 
@@ -36,9 +38,73 @@ A arquitetura atual utiliza React no navegador com Babel Standalone, sem instala
 | Arquivos versionados | 46 |
 | Casos de teste existentes | 6 (não executados nesta auditoria) |
 
-## Serviço SQLite — versão 1.0.1
+## Serviço SQLite — versão 1.1.0
 
-A extensão jQuery `$.sqlite` foi integrada ao sistema em desenvolvimento. Utiliza SQLite WASM em Worker, persistência OPFS e fila CRUD por servidor. A interface expõe 49 funções; a validação em navegador e a integração MySQL permanecem pendentes. Consulte a [documentação do serviço](servicos/jquery.sqlite.js) para assinaturas, exemplos e limitações. Os indicadores e a auditoria inicial deste README preservam o marco histórico 0.0.0.
+Camada oficial de dados do front-end: **78 funções públicas assíncronas**, SQLite WASM/OPFS em Worker e jQuery 3.7.1 local para AJAX. O módulo permanece autocontido em [jquery.sqlite.js](servicos/jquery.sqlite.js), incluindo instruções, catálogo completo, exemplos, limitações e histórico, para futura extração independente.
+
+```mermaid
+flowchart LR
+  R[React] --> S["$.sqlite"]
+  S --> W[Worker]
+  W --> D[SQLite / OPFS]
+  D --> Q[Fila persistente]
+  Q --> J[jQuery AJAX]
+  J -. futuro .-> A[API de negócio]
+  A -. futuro .-> M[MySQL]
+```
+
+### Uso inicial
+
+```js
+await $.sqlite.init("dotas_base");
+await $.sqlite.registerMigration({
+  id:"001_clientes", name:"Clientes", dependencies:[],
+  up:[{action:"createTable",table:"clientes",schema:{nome:"TEXT"}}],
+  down:[{action:"dropTable",table:"clientes"}]
+});
+await $.sqlite.migrate();
+const id = await $.sqlite.create("clientes",{nome:"Exemplo"});
+await $.sqlite.update("clientes",id,{nome:"Exemplo atualizado"});
+const registros = await $.sqlite.read("clientes");
+```
+
+Inicializar uma vez por aplicação; aguardar migrações antes do CRUD. Sem destino vinculado, os dados ficam locais. Com destino vinculado, mutações entram na fila automaticamente. O servidor de negócio ainda não existe. Consulte [regras de integração](AGENTS.md#padrão-obrigatório-de-dados-do-front-end-autorizado-em-03122026).
+
+<details>
+<summary><strong>Catálogo das 78 funções</strong></summary>
+
+| Grupo | Funções |
+|---|---|
+| Banco | init, createTable, updateTable, dropTable, listTables, describeTable |
+| CRUD | create, read, update, delete, count, exists, transaction |
+| Servidores | addServer, updateServer, removeServer, listServers, enableServer, disableServer, checkServer, setServerPriority, setTableServers |
+| Fila | enqueue, getQueue, processQueue, retryOperation, confirmOperation, removeOperation, getQueueStatus |
+| Sincronização | sync, syncServer, syncTable, push, pull, applyRemote, startSync, stopSync, getSyncStatus |
+| AJAX | request, sendOperation, sendBatch, receiveUpdates, checkConnection, abortRequest |
+| Manutenção | backup, restore, checkIntegrity, optimize, getStorageInfo |
+| Migrações | createMigration, registerMigration, runMigration, migrate, rollbackMigration, rollback, listMigrations, getMigration, getMigrationStatus, getMigrationHistory, getPendingMigrations, validateMigration, validateMigrations, getSchemaVersion, compareSchema, previewMigration, exportMigrations, importMigrations |
+| Estrutura | renameTable, addColumn, removeColumn, renameColumn, alterColumn, createIndex, dropIndex, listIndexes, addConstraint, removeConstraint, getSchema |
+
+</details>
+
+### Testes automatizados — 03/12/2026
+
+**14 grupos aprovados, zero falhas:** seis testes de ambiente e oito grupos SQLite em Chromium (Ubuntu 24.04, Node 22, Playwright 1.51.1).
+
+| Cenário SQLite | Resultado |
+|---|---|
+| 78 funções presentes e inicialização OPFS | Aprovado |
+| Migração inicial e idempotência | Aprovado |
+| CRUD | Aprovado |
+| Migração dependente e preservação | Aprovado |
+| Transação revertida | Aprovado |
+| Persistência após recarga | Aprovado |
+| Rollback e integridade | Aprovado |
+| Fila e proteção estrutural | Aprovado |
+
+[Evidência CI nº 2](https://github.com/encomendaszap-sudo/base/actions/runs/47174675592) · [Workflow](.github/workflows/sqlite-tests.yml) · [Teste](testes/sqlite.ci.cjs)
+
+A execução não comprova cobertura individual das 78 funções. restore, alterColumn, addConstraint e removeConstraint rejeitam execução; previewMigration apenas apresenta plano. Sincronização real, conflitos remotos, concorrência entre abas, recarga offline e reconstrução segura permanecem pendentes. A publicação Pages nº 47 foi aprovada, mas a inclusão dos scripts de serviços no pacote publicado permanece pendente de correção/verificação. Não utilizar dados privados reais.
 
 ## Recursos e limites
 
@@ -54,10 +120,10 @@ A extensão jQuery `$.sqlite` foi integrada ao sistema em desenvolvimento. Utili
 | Janelas | Dialog nativo, fechamento, foco e gesto de arrastar |
 | Carregamento | Skeleton e aviso de falha inicial após 15 segundos |
 | PWA | Manifesto e ícone; instalação não validada, sem service worker |
-| Persistência local | SQLite WASM / OPFS — implementação inicial, não validada |
+| Persistência local | SQLite WASM / OPFS — primeira bateria Chromium aprovada |
 | Comunicação | jQuery AJAX — integração remota pendente |
 | Banco central previsto | MySQL |
-| Publicação independente | Pendente |
+| Publicação independente | Pages nº 47 aprovada; pacote de serviços pendente |
 
 ## Execução local
 
@@ -124,7 +190,14 @@ base/
 ├── scripts/
 │   └── versionar.js
 ├── testes/
-│   └── ambientes.test.js
+│   ├── ambientes.test.js
+│   └── sqlite.ci.cjs
+├── servicos/
+│   ├── jquery.sqlite.js     # Extensão e documentação autocontidas
+│   ├── jquery.min.js
+│   └── jquery.LICENSE.txt
+├── .github/workflows/
+│   └── sqlite-tests.yml    # CI SQLite
 ├── .env                     # Somente fase pública
 ├── .env.example
 ├── .gitignore
@@ -232,7 +305,7 @@ A fonte principal é Inter, com fallback de sistema. Os estilos utilizam variáv
 
 ## Versionamento
 
-A versão inicial é 0.0.0. A fonte central é configuracoes.js, com versões individuais em componentes/rotas.js e parâmetros de cache em index.html.
+A versão atual é 0.0.5; o marco inicial foi 0.0.0. A fonte central é configuracoes.js, com versões individuais em componentes/rotas.js e parâmetros de cache em index.html.
 
 ```bash
 # Conferir coerência sem alterar arquivos
@@ -321,7 +394,8 @@ Os testes existentes abrangem resolução de rotas em quatro combinações de am
 - [x] README inicial autorizado.
 - [ ] Evolução funcional conforme prioridades do responsável.
 - [ ] Publicação independente quando autorizada.
-- [ ] Testes formais e auditoria integrada em etapa futura.
+- [x] Primeira bateria de testes de ambiente e SQLite aprovada.
+- [ ] Cobertura individual e integração remota.
 - [ ] Consolidação documental no encerramento autorizado.
 
 O [registro anterior](EVOLUCAO.md) foi preservado como histórico da origem; suas versões antigas não representam o versionamento atual. Não há previsão de migração de framework nesta etapa.
@@ -334,7 +408,7 @@ O [registro anterior](EVOLUCAO.md) foi preservado como histórico da origem; sua
 
 <div align="center">
 
-**Dotas Sistema Base** · Marco inicial 0.0.0
+**Dotas Sistema Base** · Versão 0.0.5
 
 [Repositório](https://github.com/encomendaszap-sudo/base) · [Código](https://github.com/encomendaszap-sudo/base/tree/main) · [Instruções](AGENTS.md)
 
