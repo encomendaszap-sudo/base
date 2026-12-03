@@ -1,5 +1,5 @@
 /**
- * DOTAS SISTEMAS — Núcleo universal | 1.0.0
+ * DOTAS CORE — Núcleo universal | 1.0.0
  * 01. FINALIDADE: registro e acesso direto a serviços independentes.
  * 02. AGENTE: leia este cabeçalho e a documentação da extensão antes de editar.
  * Preserve assinaturas públicas; mantenha código, documentação e testes juntos.
@@ -109,7 +109,7 @@
     if (typeof module !== "undefined" && module.exports) {
         module.exports = dotas;
     } else {
-        if ("dotas" in root) throw new Error("Dotas já carregado");
+        if ("dotas" in root) throw new Error("Dotas Core já carregado");
         Object.defineProperty(root, "dotas", {value: dotas, enumerable: true});
     }
 })(globalThis);
