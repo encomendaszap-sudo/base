@@ -58,3 +58,7 @@ Para alterações em servicos/, seguir as instruções internas no cabeçalho de
 - Nesta fase, somente front-end e dados fictícios. server.js continua servidor estático; futuro servidor de negócio/MySQL deverá implementar autenticação, autorização, validação, idempotência, transações e protocolo de sincronização. Não implementar servidor agora.
 - A cada alteração funcional do serviço, manter versão própria e documentação interna, executar GitHub Actions Testes SQLite e verificar logs. Ampliar testes para novos comportamentos; não declarar 78 funções individualmente validadas. Referência aprovada: execução 47174675592 (6 testes de ambiente + 8 grupos SQLite, zero falhas).
 - Consolidação documental SQLite no README e neste AGENTS.md autorizada nesta etapa; demais documentos continuam congelados. A extensão permanece autocontida em um único arquivo para futura extração. Não criar repositório novo ainda.
+
+## Dotas Core
+
+O nome oficial da biblioteca universal é **Dotas Core** (`servicos/dotas.js`). Preserve o identificador público `dotas` e consulte as instruções internas do arquivo antes de criar ou alterar extensões. Não confunda a biblioteca com a aplicação Dotas Sistema Base. A migração do SQLite e a integração ao carregamento da aplicação exigem autorização específica.
